@@ -9,6 +9,9 @@ export const SKIP_REFRESH_PATHS = [REFRESH_ENDPOINT, 'api/auth/login', 'api/auth
 
 let publicKeyPromise: Promise<CryptoKey> | undefined;
 
+/**
+ * Get JWT public key
+ */
 function getPublicKey(): Promise<CryptoKey> {
     if (!publicKeyPromise) {
         const raw = process.env.JWT_PUBLIC_KEY;
@@ -22,6 +25,9 @@ function getPublicKey(): Promise<CryptoKey> {
     return publicKeyPromise;
 }
 
+/**
+ * Verify JWT token
+ */
 export async function verifyToken(token: string): Promise<JWTPayload | null> {
     try {
         const key = await getPublicKey();
@@ -32,6 +38,16 @@ export async function verifyToken(token: string): Promise<JWTPayload | null> {
     }
 }
 
+/**
+ * Extracts cookies from request
+ */
+export function buildCookieHeader(request: NextRequest): string {
+    return request.cookies.getAll().map(c => `${c.name}=${c.value}`).join('; ');
+}
+
+/**
+ * Generate cookie string from Set-Cookie header
+ */
 export function applySetCookies(cookieHeader: string, setCookies: string[]): string {
     const cookies = new Map<string, string>();
 
