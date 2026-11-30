@@ -24,7 +24,7 @@ class EnsureRequestsJson
         }
 
         // check if request has JSON format
-        if (!in_array($request->getMethod(), ['GET', 'DELETE']) && !$request->isJson()) {
+        if (!in_array($request->getMethod(), ['GET']) && !$request->isJson()) {
             return response()->json([
                 "error" => "UnsupportedMediaType",
                 "message" => "Only JSON requests are allowed"

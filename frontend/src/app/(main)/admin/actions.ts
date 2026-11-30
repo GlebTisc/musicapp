@@ -3,12 +3,12 @@
 import z from 'zod';
 import { redirect } from 'next/navigation';
 import { adminSections, type SectionKey } from './_lib/sections';
-import { proxyFetch } from '@/lib/proxyFetch';
+import { ProxyFailure, proxyFetch } from '@/lib/proxyFetch';
 import { detailsToFieldErrors, hasApiErrorDetails } from '@/lib/apiError';
-import { CreateUserSchema, UpdateUserSchema, type CreateUserDTO, } from '@/schemas/admin';
+import { CreateCategorySchema, CreateUserSchema, UpdateCategorySchema, UpdateMusicchema, UpdateUserSchema, type CreateUserDTO, } from '@/schemas/admin';
 
 export type FormState = {
-    fieldErrors?: Partial<Record<keyof CreateUserDTO, string[]>>;
+    fieldErrors?: Record<string, string[]>;
     formError?: string;
 } | null;
 
@@ -32,7 +32,24 @@ export async function deleteItem(
 }
 
 /**
- * Create user request
+ * Helper function for error formatting
+ * 
+ * @param result 
+ * @returns 
+ */
+function returnErrors(result: ProxyFailure) {
+    let fieldErrors;
+
+    // ApiErrorDetails typeguard
+    if (hasApiErrorDetails(result)) {
+        fieldErrors = detailsToFieldErrors(result);
+    }
+
+    return fieldErrors ? { fieldErrors } : { formError: result.message };
+}
+
+/**
+ * 'Create user' request
  * 
  * @param _prev 
  * @param formData 
@@ -55,20 +72,14 @@ export async function createUser(
     });
 
     if (!result.ok) {
-        let fieldErrors;
-        // ApiErrorDetails typeguard
-        if (hasApiErrorDetails(result)) {
-            fieldErrors = detailsToFieldErrors(result);
-        }
-
-        return fieldErrors ? { fieldErrors } : { formError: result.message };
+        return returnErrors(result);
     }
 
     redirect('/admin/users?created=1');
 }
 
 /**
- * Update user request
+ * 'Update user' request
  * 
  * @param id 
  * @param _prev 
@@ -93,13 +104,88 @@ export async function updateUser(
     });
 
     if (!result.ok) {
-        let fieldErrors;
-        // ApiErrorDetails typeguard
-        if (hasApiErrorDetails(result)) {
-            fieldErrors = detailsToFieldErrors(result);
-        }
+        return returnErrors(result);
+    }
 
-        return fieldErrors ? { fieldErrors } : { formError: result.message };
+    return { fieldErrors: {} };
+}
+
+/**
+ * 'Create category' request
+ * 
+ * @param _prev
+ * @param formData 
+ * @returns 
+ */
+export async function createCategory(_prev: FormState, formData: FormData): Promise<FormState> {
+    const parsed = CreateCategorySchema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
+
+    const result = await proxyFetch({
+        method: 'POST',
+        path: '/api/category',
+        body: parsed.data,
+        revalidate: ['/admin/categories'],
+    });
+
+    if (!result.ok) {
+        return returnErrors(result);
+    }
+
+    redirect('/admin/categories?created=1');
+}
+
+/**
+ * 'Update category' request
+ * 
+ * @param id
+ * @param _prev 
+ * @param formData 
+ * @returns 
+ */
+export async function updateCategory(
+    id: string, _prev: FormState, formData: FormData,
+): Promise<FormState> {
+    const parsed = UpdateCategorySchema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
+
+    const result = await proxyFetch({
+        method: 'PATCH',
+        path: `/api/category/${id}`,
+        body: parsed.data,
+        revalidate: [`/admin/categories/${id}`, '/admin/categories'],
+    });
+
+    if (!result.ok) {
+        return returnErrors(result);
+    }
+
+    return { fieldErrors: {} };
+}
+
+/**
+ * 'Update music' request; (create is handled via Axios)
+ * 
+ * @param id
+ * @param _prev 
+ * @param formData 
+ * @returns 
+ */
+export async function updateMusic(
+    id: string, _prev: FormState, formData: FormData,
+): Promise<FormState> {
+    const parsed = UpdateMusicchema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
+
+    const result = await proxyFetch({
+        method: 'PATCH',
+        path: `/api/music/${id}`,
+        body: parsed.data,
+        revalidate: [`/admin/music/${id}`, '/admin/music'],
+    });
+
+    if (!result.ok) {
+        return returnErrors(result);
     }
 
     return { fieldErrors: {} };

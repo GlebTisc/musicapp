@@ -2,9 +2,10 @@
 
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\MusicController;
-use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/category',      [CategoryController::class, 'index']);
+Route::get('/category/all',      [CategoryController::class, 'all']);
 Route::get('/category/{id}', [CategoryController::class, 'show']);
 Route::get('/music',         [MusicController::class, 'index']);
 Route::get('/music/{id}',    [MusicController::class, 'show']);

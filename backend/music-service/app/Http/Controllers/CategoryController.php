@@ -27,7 +27,7 @@ class CategoryController extends Controller
             $escaped = preg_quote($search, '/');
             $query->where(function ($q) use ($escaped) {
                 $q->where('name', 'regex', "/{$escaped}/i")
-                ->orWhere('slug', 'regex', "/{$escaped}/i");
+                    ->orWhere('slug', 'regex', "/{$escaped}/i");
             });
         }
 
@@ -43,6 +43,23 @@ class CategoryController extends Controller
                 'items' => CategoryResource::collection($items),
                 'total' => $total,
             ],
+        ]);
+    }
+
+
+    /**
+     * Get all categories
+     */
+    public function all()
+    {
+        $categories = Category::query()->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'items' => $categories,
+                'total' => count($categories)
+            ]
         ]);
     }
 
@@ -98,7 +115,7 @@ class CategoryController extends Controller
         if ($category->music()->exists()) {
             abort(409, 'Category has music attached');
         }
-        
+
         $category->delete();
         return response()->json(['status' => 'success']);
     }

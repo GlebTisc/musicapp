@@ -2,17 +2,10 @@
 
 namespace App\Services\Clients;
 
-use GuzzleHttp\Cookie\CookieJar;
-use GuzzleHttp\Cookie\SetCookie;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 
-class UserServiceClient
+class UserServiceClient extends BaseClient
 {
-    private string $baseUrl;
-
-
     public function __construct()
     {
         $this->baseUrl = config('microservices.user_service.url');
@@ -24,7 +17,7 @@ class UserServiceClient
      */
     public function login(array $credentials)
     {
-        return $this->client()->post("/auth/login", $credentials);
+        return $this->jsonClient()->post("/auth/login", $credentials);
     }
 
 
@@ -33,7 +26,7 @@ class UserServiceClient
      */
     public function register(array $credentials)
     {
-        return $this->client()->post("/auth/register", $credentials);
+        return $this->jsonClient()->post("/auth/register", $credentials);
     }
 
 
@@ -42,7 +35,7 @@ class UserServiceClient
      */
     public function refresh(array $cookies = []): Response
     {
-        return $this->withCookies($this->client(), $cookies)
+        return $this->withCookies($this->jsonClient(), $cookies)
             ->post('/auth/refresh');
     }
 
@@ -52,7 +45,7 @@ class UserServiceClient
      */
     public function me(array $cookies = []): Response
     {
-        return $this->withCookies($this->client(), $cookies)
+        return $this->withCookies($this->jsonClient(), $cookies)
             ->get('/user/me');
     }
 
@@ -62,7 +55,7 @@ class UserServiceClient
      */
     public function logout(array $cookies = []): Response
     {
-        return $this->withCookies($this->client(), $cookies)
+        return $this->withCookies($this->jsonClient(), $cookies)
             ->post('/user/logout');
     }
 
@@ -72,7 +65,7 @@ class UserServiceClient
      */
     public function get(array $cookies, array $queryParams): Response
     {
-        return $this->withCookies($this->client(), $cookies)
+        return $this->withCookies($this->jsonClient(), $cookies)
             ->get('/user/get', $queryParams);
     }
 
@@ -82,7 +75,7 @@ class UserServiceClient
      */
     public function getOne(array $cookies, string $id): Response
     {
-        return $this->withCookies($this->client(), $cookies)
+        return $this->withCookies($this->jsonClient(), $cookies)
             ->get("/user/getOne/" . rawurlencode($id));
     }
 
@@ -92,7 +85,7 @@ class UserServiceClient
      */
     public function create(array $cookies, array $credentials): Response
     {
-        return $this->withCookies($this->client(), $cookies)
+        return $this->withCookies($this->jsonClient(), $cookies)
             ->post("/user/create", $credentials);
     }
 
@@ -102,7 +95,7 @@ class UserServiceClient
      */
     public function update(array $cookies, array $credentials, string $id): Response
     {
-        return $this->withCookies($this->client(), $cookies)
+        return $this->withCookies($this->jsonClient(), $cookies)
             ->patch("/user/update/" . rawurlencode($id), $credentials);
     }
 
@@ -112,44 +105,7 @@ class UserServiceClient
      */
     public function delete(array $cookies, string $id): Response
     {
-        return $this->withCookies($this->client(), $cookies)
+        return $this->withCookies($this->jsonClient(), $cookies)
             ->delete('/user/delete/' . rawurlencode($id));
-    }
-
-
-    /**
-     * Base method that contains necessary configuration
-     */
-    private function client(): PendingRequest
-    {
-        return Http::baseUrl($this->baseUrl)
-            ->timeout(10)
-            ->acceptJson()
-            ->asJson()
-        ;
-    }
-
-    /**
-     * Add cookies to the request
-     */
-    private function withCookies(PendingRequest $request, array $cookies): PendingRequest
-    {
-        if (empty($cookies)) {
-            return $request;
-        }
-
-        $host = parse_url($this->baseUrl, PHP_URL_HOST);
-
-        $jar = new CookieJar();
-        foreach ($cookies as $name => $value) {
-            $jar->setCookie(new SetCookie([
-                'Name'   => $name,
-                'Value'  => $value,
-                'Domain' => $host,
-                'Path'   => '/',
-            ]));
-        }
-
-        return $request->withOptions(['cookies' => $jar]);
     }
 }

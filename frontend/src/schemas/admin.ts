@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { PasswordField, RoleField, UserCoreSchema } from './user';
-import { CategorySchema } from './category';
-import { MusicSchema } from './music';
+import { CategorySchema, NameField, SlugField } from './category';
+import { MusicMetaDTO, MusicMetaSchema, MusicSchema } from './music';
 
 /**
  * Wrapper for admin response
@@ -39,15 +39,32 @@ export const CreateUserSchema = UserCoreSchema.extend({
     role: RoleField,
     password: PasswordField,
 });
-
 export type CreateUserDTO = z.infer<typeof CreateUserSchema>;
 
 export const UpdateUserSchema = UserCoreSchema.extend({
     role: RoleField,
 });
-
 export type UpdateUserDTO = z.infer<typeof UpdateUserSchema>;
 
 export const CategoryListSchema = listResponse(CategorySchema);
 
+export const CategoryItemApiResponse = singleApiItemResponse(CategorySchema);
+
+export const CreateCategorySchema = z.object({
+    name: NameField,
+    slug: SlugField
+});
+export type CreateCategoryDTO = z.infer<typeof CreateCategorySchema>;
+
+export const UpdateCategorySchema = CreateCategorySchema;
+export type UpdateCategoryDTO = z.infer<typeof UpdateCategorySchema>;
+
 export const MusicListSchema = listResponse(MusicSchema);
+
+export const MusicItemApiResponse = singleApiItemResponse(MusicSchema);
+
+export const CreateMusicSchema = MusicMetaSchema;
+export type CreateMusicDTO = MusicMetaDTO;
+
+export const UpdateMusicchema = MusicMetaSchema;
+export type UpdateMusicDTO = MusicMetaDTO;

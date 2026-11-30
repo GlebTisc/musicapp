@@ -24,35 +24,38 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // limitation for unauthorized users
-        RateLimiter::for("global", fn(Request $request) => Limit::perMinute(100)->by($request->ip()));
+        RateLimiter::for(
+            'global',
+            fn(Request $request) =>
+            Limit::perMinute(100)->by($request->ip())
+        );
 
         // limitation for the api
-        RateLimiter::for("api", function (Request $request) {
-            return $request->user()
-                ? Limit::perMinute(1000)->by($request->user()->id)
-                : Limit::perMinute(100)->by($request->ip());
-        });
+        RateLimiter::for(
+            'api',
+            fn(Request $request) =>
+            Limit::perMinute(100)->by('ip:' . $request->ip())
+        );
 
         // limitation for strict routes (registration, login, etc.)
-        RateLimiter::for("strict", fn(Request $request) => Limit::perMinute(20)->by($request->ip())->response(
-            function () {
-                return response()->json([
-                    "error" => "Too many requests",
-                    "message" => "Try again later"
-                ], 429);
-            }
-        ));
+        RateLimiter::for(
+            'strict',
+            fn(Request $request) =>
+            Limit::perMinute(20)->by('ip:' . $request->ip())->response(
+                fn() => response()->json([
+                    'error'   => 'TooManyRequests',
+                    'message' => 'Too many requests. Try again later',
+                    'status'  => 429,
+                ], 429)
+            )
+        );
 
         Http::globalRequestMiddleware(function ($request) {
-            // add tracing
-            $requestId = request()->header('X-Request-ID');
+            $requestId = request()->attributes->get('request_id')
+                ?? request()->header('X-Request-ID')
+                ?? (string) \Illuminate\Support\Str::uuid();
 
-            // check if request id is provided
-            if ($requestId) {
-                $request = $request->withHeader('X-Request-ID', $requestId);
-            }
-
-            return $request;
+            return $request->withHeader('X-Request-ID', $requestId);
         });
     }
 }

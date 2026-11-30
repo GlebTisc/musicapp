@@ -31,7 +31,7 @@ class MusicController extends Controller
             $escaped = preg_quote($search, '/');
             $query->where(function ($q) use ($escaped) {
                 $q->where('title', 'regex', "/{$escaped}/i")
-                  ->orWhere('artist', 'regex', "/{$escaped}/i");
+                    ->orWhere('artist', 'regex', "/{$escaped}/i");
             });
         }
 
@@ -99,7 +99,6 @@ class MusicController extends Controller
     {
         $music = Music::findOrFail($id);
 
-        // Удаляем старый файл, если он в нашем storage
         $this->deleteStoredFile($music->url, 'music');
 
         $path = $request->file('file')->store('music', 'public');
@@ -139,14 +138,25 @@ class MusicController extends Controller
     public function update(UpdateMusicRequest $request, string $id): JsonResponse
     {
         $music = Music::findOrFail($id);
-        $data = $request->validated();
+        $data = $request->safe()->except(['file', 'cover']);
 
         if (array_key_exists('category_id', $data)) {
             $this->ensureCategoryExists($data['category_id']);
         }
 
-        // url / cover_url уже prohibited в UpdateMusicRequest, но защищаемся явно
-        unset($data['url'], $data['cover_url']);
+        // replace audio if new file uploaded
+        if ($request->hasFile('file')) {
+            $this->deleteStoredFile($music->url, 'music');
+            $path = $request->file('file')->store('music', 'public');
+            $data['url'] = asset('storage/' . $path);
+        }
+
+        // replace cover if new cover uploaded
+        if ($request->hasFile('cover')) {
+            $this->deleteStoredFile($music->cover_url, 'music');
+            $path = $request->file('cover')->store('covers', 'public');
+            $data['cover_url'] = asset('storage/' . $path);
+        }
 
         $music->fill($data)->save();
 
@@ -164,7 +174,6 @@ class MusicController extends Controller
     {
         $music = Music::findOrFail($id);
 
-        // Удаляем файлы с диска (чтобы не копились "сироты")
         $this->deleteStoredFile($music->url, 'music');
         $this->deleteStoredFile($music->cover_url, 'covers');
 
@@ -192,7 +201,7 @@ class MusicController extends Controller
     /**
      * Remove file from the disk
      */
-    private function deleteStoredFile(?string $url, string $folder): void
+    private function deleteStoredFile(?string $url, string $folder = 'music'): void
     {
         if (!$url) return;
 

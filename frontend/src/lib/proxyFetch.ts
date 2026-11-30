@@ -45,9 +45,12 @@ export async function proxyFetch<TSchema extends z.ZodType | undefined = undefin
     };
 
     const init: RequestInit = { method, headers: reqHeaders, cache: 'no-store' };
-    if (body !== undefined && ['POST', 'PUT', 'PATCH'].includes(method)) {
+    if (['DELETE', 'POST', 'PUT', 'PATCH'].includes(method)) {
         reqHeaders['Content-Type'] = 'application/json';
-        init.body = JSON.stringify(body);
+
+        if (body !== undefined) {
+            init.body = JSON.stringify(body);
+        }
     }
 
     let res: Response;
