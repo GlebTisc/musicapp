@@ -13,68 +13,68 @@ class UserServiceProxyController extends Controller
 
     public function register(Request $request)
     {
-        return $this->client->register($request->only(['email', 'username', 'password']));
+        return $this->proxyResponse($this->client->register($request->only(['email', 'username', 'password'])));
     }
 
 
     public function login(Request $request)
     {
-        return $this->client->login($request->only(['username', 'password']));
+        return $this->proxyResponse($this->client->login($request->only(['username', 'password'])));
     }
 
 
     public function refresh(Request $request)
     {
-        return $this->client->refresh($request->cookies->all());
+        return $this->proxyResponse($this->client->refresh($request->cookies->all()));
     }
 
 
     public function me(Request $request)
     {
-        return $this->client->me($request->cookies->all());
+        return $this->proxyResponse($this->client->me($request->cookies->all()));
     }
 
 
     public function logout(Request $request)
     {
-        return $this->client->logout($request->cookies->all());
+        return $this->proxyResponse($this->client->logout($request->cookies->all()));
     }
 
 
     public function get(Request $request)
     {
         $queryParams = $request->only(['page', 'search']);
-        return $this->client->get($request->cookies->all(), $queryParams);
+        return $this->proxyResponse($this->client->get($request->cookies->all(), $queryParams));
     }
 
 
     public function getOne(Request $request, string $id)
     {
-        return $this->client->getOne($request->cookies->all(), $id);
+        return $this->proxyResponse($this->client->getOne($request->cookies->all(), $id));
     }
 
 
     public function create(Request $request)
     {
-        return $this->client->create(
+        return $this->proxyResponse($this->client->create(
             $request->cookies->all(),
             $request->only(['username', 'email', 'password', 'role'])
-        );
+        ));
     }
 
 
     public function update(Request $request, string $id)
     {
-        return $this->client->update(
+        return $this->proxyResponse($this->client->update(
             $request->cookies->all(),
             $request->only(['username', 'email', 'role']),
             $id
-        );
+        ));
     }
 
 
     public function delete(Request $request, string $id)
     {
-        return $this->client->delete($request->cookies->all(), $id);
+        return $this->proxyResponse($this->client->delete($request->cookies->all(), $id));
     }
 }

@@ -13,8 +13,12 @@ export interface Category {
 
 export interface Music {
     _id: string;
-    name: string;
-    artist: string
+    title: string;
+    artist: string;
+    category_id: string;
+    year?: number | null;
+    url?: string | null;
+    cover_url?: string | null;
 }
 
 export interface AuthState {

@@ -6,20 +6,41 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/category',      [CategoryController::class, 'index']);
 Route::get('/category/all',      [CategoryController::class, 'all']);
-Route::get('/category/{id}', [CategoryController::class, 'show']);
+Route::get('/category/{id}', [CategoryController::class, 'show'])
+    ->where('id', '[a-f0-9]{24}');
 Route::get('/music',         [MusicController::class, 'index']);
-Route::get('/music/{id}',    [MusicController::class, 'show']);
+Route::get('/music/{id}',    [MusicController::class, 'show'])
+    ->where('id', '[a-f0-9]{24}');
+Route::post('/music/{id}/view', [MusicController::class, 'view'])
+    ->where('id', '[a-f0-9]{24}');
 
-// protected routes
+// authenticated user
+Route::middleware('jwt')->group(function () {
+    Route::get('/music/liked',       [MusicController::class, 'liked']);
+    Route::post('/music/{id}/like',  [MusicController::class, 'like'])
+        ->where('id', '[a-f0-9]{24}');
+    Route::delete('/music/{id}/like', [MusicController::class, 'unlike'])
+        ->where('id', '[a-f0-9]{24}');
+});
+
+// admin routes
 Route::middleware(['jwt', 'admin'])->group(function () {
     Route::post('/category',        [CategoryController::class, 'store']);
-    Route::patch('/category/{id}',  [CategoryController::class, 'update']);
-    Route::delete('/category/{id}', [CategoryController::class, 'destroy']);
+    Route::patch('/category/{id}',  [CategoryController::class, 'update'])
+        ->where('id', '[a-f0-9]{24}');
+    Route::delete('/category/{id}', [CategoryController::class, 'destroy'])
+        ->where('id', '[a-f0-9]{24}');
 
     Route::post('/music',        [MusicController::class, 'store']);
-    Route::patch('/music/{id}',  [MusicController::class, 'update']);
-    Route::delete('/music/{id}', [MusicController::class, 'destroy']);
+    Route::patch('/music/{id}',  [MusicController::class, 'update'])
+        ->where('id', '[a-f0-9]{24}');
+    Route::post('/music/{id}',  [MusicController::class, 'updateFull'])
+        ->where('id', '[a-f0-9]{24}');
+    Route::delete('/music/{id}', [MusicController::class, 'destroy'])
+        ->where('id', '[a-f0-9]{24}');
 
-    Route::post('/music/{id}/file',  [MusicController::class, 'replaceFile']);
-    Route::post('/music/{id}/cover', [MusicController::class, 'replaceCover']);
+    Route::post('/music/{id}/file',  [MusicController::class, 'replaceFile'])
+        ->where('id', '[a-f0-9]{24}');
+    Route::post('/music/{id}/cover', [MusicController::class, 'replaceCover'])
+        ->where('id', '[a-f0-9]{24}');
 });

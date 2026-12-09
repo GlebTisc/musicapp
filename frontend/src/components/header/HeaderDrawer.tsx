@@ -1,8 +1,7 @@
 "use client"
 
 import { mainTheme } from "@/themes/theme";
-import { Drawer, Toolbar, useMediaQuery } from "@mui/material";
-import { useState } from "react";
+import { Drawer } from "@mui/material";
 
 interface HeaderDrawerProps {
     children: React.ReactNode;

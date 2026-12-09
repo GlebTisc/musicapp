@@ -49,7 +49,7 @@ class MusicServiceClient extends BaseClient
     public function createCategory(array $cookies, array $fields)
     {
         return $this->withCookies($this->jsonClient(), $cookies)
-            ->post('/category/create', $fields);
+            ->post('/category', $fields);
     }
 
 
@@ -59,7 +59,7 @@ class MusicServiceClient extends BaseClient
     public function updateCategory(array $cookies, array $fields, string $id)
     {
         return $this->withCookies($this->jsonClient(), $cookies)
-            ->patch('/category/update/' . rawurlencode($id), $fields);
+            ->patch('/category/' . rawurlencode($id), $fields);
     }
 
 
@@ -124,6 +124,26 @@ class MusicServiceClient extends BaseClient
 
 
     /**
+     * Update music
+     */
+    public function updateFull(array $cookies, array $fields, array $files, string $id): Response
+    {
+        $request = $this->withCookies($this->multipartClient(), $cookies);
+
+        foreach ($files as $name => $file) {
+            $request = $request->attach(
+                $name,
+                fopen($file->getRealPath(), 'r'),
+                $file->getClientOriginalName(),
+                ['Content-Type' => $file->getMimeType() ?? 'application/octet-stream'],
+            );
+        }
+
+        return $request->post('/music/' . rawurlencode($id), $fields);
+    }
+
+
+    /**
      * Replace file of music 
      */
     public function replaceFile(array $cookies, UploadedFile $file, string $id): Response
@@ -162,5 +182,45 @@ class MusicServiceClient extends BaseClient
     {
         return $this->withCookies($this->jsonClient(), $cookies)
             ->delete('/music/' . rawurlencode($id));
+    }
+
+
+    /**
+     * Like music
+     */
+    public function like(array $cookies, string $id): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->post('/music/' . rawurlencode($id) . '/like');
+    }
+
+
+    /**
+     * Remove like from music
+     */
+    public function unlike(array $cookies, string $id): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->delete('/music/' . rawurlencode($id) . '/like');
+    }
+
+
+    /**
+     * Add a view to music
+     */
+    public function view(array $cookies, string $id): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->post('/music/' . rawurlencode($id) . '/view');
+    }
+
+
+    /**
+     * Check if music is liked
+     */
+    public function liked(array $cookies, array $queryParams): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->get('/music/liked', $queryParams);
     }
 }

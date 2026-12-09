@@ -34,7 +34,9 @@ class UpdateMusicRequest extends FormRequest
             ],
             'year' => ['sometimes', 'nullable', 'integer', 'min:1900', 'max:2100'],
             'duration' => ['sometimes', 'integer', 'min:1'],
-            // files are accepted via upload endpoint
+            
+            'views_count' => ['prohibited'],
+            'likes_count' => ['prohibited'],
             'url'       => ['prohibited'],
             'cover_url' => ['prohibited'],
         ];

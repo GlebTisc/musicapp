@@ -92,7 +92,8 @@ export async function tryRefreshToken(request: NextRequest): Promise<{
     try {
         const refreshResponse = await fetch(`${BACKEND_URL}/${REFRESH_ENDPOINT}`, {
             method: 'POST',
-            headers: { Cookie: `refreshToken=${refreshToken}`, Accept: 'application/json' },
+            headers: { Cookie: `refreshToken=${refreshToken}`, Accept: 'application/json', 'Content-Type': 'application/json' },
+            body: '{}'
         });
 
         if (!refreshResponse.ok) return null;

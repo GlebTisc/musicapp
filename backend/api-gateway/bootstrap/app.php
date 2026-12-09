@@ -26,10 +26,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // add JSON validation to all API requests
         $middleware->appendToGroup('api', EnsureRequestsJson::class);
-
-        $middleware->alias([
-            'proxy' => ProxyResponse::class,
-        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->stopIgnoring(HttpException::class);

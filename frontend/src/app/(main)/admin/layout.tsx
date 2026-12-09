@@ -25,7 +25,7 @@ function MenuListContent({ pathname }: { pathname: string }) {
                 return (
                     <Box component="span" key={item} sx={{ p: 2 }}>
                         <ButtonLink
-                            href="/admin/users"
+                            href={href}
                             startIcon={icons[item]}
                             disabled={isActive}
                         >

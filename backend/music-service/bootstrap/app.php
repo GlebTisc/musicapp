@@ -11,7 +11,8 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        api: __DIR__ . '/../routes/api.php'
+        api: __DIR__ . '/../routes/api.php',
+        apiPrefix: ''
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(prepend: [

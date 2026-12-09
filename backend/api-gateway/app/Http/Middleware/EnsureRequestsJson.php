@@ -9,6 +9,17 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureRequestsJson
 {
     /**
+     * Paths, where Content-Type is multipart/form-data
+     */
+    protected array $multipartPaths = [
+        'api/music',
+        'api/music/*',
+        'api/music/*/file',
+        'api/music/*/cover',
+    ];
+
+
+    /**
      * Handle an incoming request.
      *
      * @param  Closure(Request): (Response)  $next
@@ -23,14 +34,40 @@ class EnsureRequestsJson
             ], Response::HTTP_NOT_ACCEPTABLE);
         }
 
-        // check if request has JSON format
-        if (!in_array($request->getMethod(), ['GET']) && !$request->isJson()) {
-            return response()->json([
-                "error" => "UnsupportedMediaType",
-                "message" => "Only JSON requests are allowed"
-            ], Response::HTTP_UNSUPPORTED_MEDIA_TYPE);
+        // skip GET
+        if ($request->getMethod() === 'GET') {
+            return $next($request);
         }
 
-        return $next($request);
+        // check if request has JSON format
+        if ($request->isJson()) {
+            return $next($request);
+        }
+
+        // check if multipart is allowed
+        if ($this->isMultipartAllowed($request)) {
+            return $next($request);
+        }
+
+        return response()->json([
+            "error" => "UnsupportedMediaType",
+            "message" => "Only JSON requests are allowed",
+            Response::HTTP_UNSUPPORTED_MEDIA_TYPE,
+        ]);
+    }
+
+
+    /**
+     * Check if request has multipart/form-data data
+     */
+    protected function isMultipartAllowed(Request $request): bool
+    {
+        $contentType = $request->header('Content-Type', '');
+
+        if (!str_starts_with($contentType, 'multipart/form-data')) {
+            return false;
+        }
+
+        return $request->is(...$this->multipartPaths);
     }
 }

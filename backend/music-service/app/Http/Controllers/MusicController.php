@@ -6,13 +6,17 @@ use App\Http\Requests\IndexMusicRequest;
 use App\Http\Requests\ReplaceMusicCoverRequest;
 use App\Http\Requests\ReplaceMusicFileRequest;
 use App\Http\Requests\StoreMusicRequest;
+use App\Http\Requests\UpdateMusicFullRequest;
 use App\Http\Requests\UpdateMusicRequest;
 use App\Http\Resources\MusicResource;
-use Category;
+use App\Models\Category;
+use App\Models\Like;
+use App\Models\Music;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
-use Music;
 
 class MusicController extends Controller
 {
@@ -25,7 +29,7 @@ class MusicController extends Controller
         $search = $request->input('search');
         $perPage = 10;
 
-        $query = Music::query()->with('category');
+        $query = Music::with('category');
 
         if ($search !== null) {
             $escaped = preg_quote($search, '/');
@@ -40,6 +44,19 @@ class MusicController extends Controller
             ->skip(($page - 1) * $perPage)
             ->take($perPage)
             ->get();
+
+        $userId = $request->attributes->get('user')['id'] ?? null;
+        if ($userId && empty($items) === false) {
+            $musicIds = $items->pluck('_id')->map(fn ($id) => (string) $id)->toArray();
+            $likedIds = Like::where('user_id', $userId)
+                ->whereIn('music_id', $musicIds)
+                ->pluck('music_id')
+                ->toArray();
+            
+            $items->each(function ($m) use ($likedIds) {
+                $m->liked_by_me = in_array((string) $m->_id, $likedIds, true);
+            });
+        }
 
         return response()->json([
             'status' => 'success',
@@ -81,8 +98,8 @@ class MusicController extends Controller
 
         $music = Music::create([
             ...$data,
-            'url'       => asset('storage/' . $audioUrl),
-            'cover_url' => $coverUrl ? asset('storage/' . $coverUrl) : null,
+            'url'       => $audioUrl,
+            'cover_url' => $coverUrl,
         ]);
 
         return response()->json([
@@ -99,10 +116,10 @@ class MusicController extends Controller
     {
         $music = Music::findOrFail($id);
 
-        $this->deleteStoredFile($music->url, 'music');
+        $this->deleteStoredFile($music->url);
 
         $path = $request->file('file')->store('music', 'public');
-        $music->url = asset('storage/' . $path);
+        $music->url = $path;
         $music->save();
 
         return response()->json([
@@ -119,10 +136,10 @@ class MusicController extends Controller
     {
         $music = Music::findOrFail($id);
 
-        $this->deleteStoredFile($music->cover_url, 'covers');
+        $this->deleteStoredFile($music->cover_url);
 
         $path = $request->file('cover')->store('covers', 'public');
-        $music->cover_url = asset('storage/' . $path);
+        $music->cover_url = $path;
         $music->save();
 
         return response()->json([
@@ -133,7 +150,7 @@ class MusicController extends Controller
 
 
     /**
-     * Update music
+     * Update music meta information
      */
     public function update(UpdateMusicRequest $request, string $id): JsonResponse
     {
@@ -146,16 +163,14 @@ class MusicController extends Controller
 
         // replace audio if new file uploaded
         if ($request->hasFile('file')) {
-            $this->deleteStoredFile($music->url, 'music');
-            $path = $request->file('file')->store('music', 'public');
-            $data['url'] = asset('storage/' . $path);
+            $this->deleteStoredFile($music->url);
+            $data['url'] = $request->file('file')->store('music', 'public');
         }
 
         // replace cover if new cover uploaded
         if ($request->hasFile('cover')) {
-            $this->deleteStoredFile($music->cover_url, 'music');
-            $path = $request->file('cover')->store('covers', 'public');
-            $data['cover_url'] = asset('storage/' . $path);
+            $this->deleteStoredFile($music->cover_url);
+            $data['cover_url'] = $request->file('cover')->store('covers', 'public');
         }
 
         $music->fill($data)->save();
@@ -168,18 +183,174 @@ class MusicController extends Controller
 
 
     /**
+     * Update music inluding file and cover
+     */
+    public function updateFull(UpdateMusicFullRequest $request, string $id): JsonResponse
+    {
+        $music = Music::findOrFail($id);
+
+        // update music meta information
+        $data = $request->safe()->except(['file', 'cover']);
+
+        if (array_key_exists('category_id', $data)) {
+            $this->ensureCategoryExists($data['category_id']);
+        }
+
+        // replace audio file
+        if ($request->hasFile('file')) {
+            $this->deleteStoredFile($music->url);
+            $data['url'] = $request->file('file')->store('music', 'public');
+        }
+
+        // replace music cover
+        if ($request->hasFile('cover')) {
+            $this->deleteStoredFile($music->cover_url);
+            $data['cover_url'] = $request->file('cover')->store('covers', 'public');
+        }
+
+        $music->fill($data)->save();
+
+        return response()->json([
+            'status' => 'success',
+            'data'   => new MusicResource($music->load('category')),
+        ]);
+    }
+
+
+    /**
      * Delete music
      */
     public function destroy(string $id): JsonResponse
     {
         $music = Music::findOrFail($id);
 
-        $this->deleteStoredFile($music->url, 'music');
-        $this->deleteStoredFile($music->cover_url, 'covers');
+        $this->deleteStoredFile($music->url);
+        $this->deleteStoredFile($music->cover_url);
 
         $music->delete();
 
         return response()->json(['status' => 'success']);
+    }
+
+
+    /**
+     * Like music
+     */
+    public function like(Request $request, string $id): JsonResponse
+    {
+        $userId = $request->attributes->get('user')['id'] ?? null;
+        if (!$userId) abort(401, 'Authentication required');
+
+        $music = Music::findOrFail($id);
+
+        $like = Like::updateOrCreate(
+            ['user_id' => $userId, 'music_id' => $id],
+            [],
+        );
+
+        if ($like->wasRecentlyCreated) {
+            Music::where('_id', $id)->increment('likes_count');
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'liked'       => true,
+                'likes_count' => $music->fresh()->likes_count,
+            ],
+        ]);
+    }
+
+
+    /**
+     * Unlike music
+     */
+    public function unlike(Request $request, string $id): JsonResponse
+    {
+        $userId = $request->attributes->get('user')['id'] ?? null;
+        if (!$userId) abort(401, 'Authentication required');
+
+        $music = Music::findOrFail($id);
+
+        $deleted = Like::where('user_id', '=', $userId)
+            ->where('music_id', '=', $id)
+            ->delete();
+
+        if ($deleted > 0) {
+            Music::where('_id', $id)
+                ->where('likes_count', '>', 0)
+                ->decrement('likes_count');
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'liked'       => false,
+                'likes_count' => $music->fresh()->likes_count,
+            ],
+        ]);
+    }
+
+
+    /**
+     * Add the view to music
+     */
+    public function view(Request $request, string $id): JsonResponse
+    {
+        $music = Music::findOrFail($id);
+
+        $userId = $request->attributes->get('user')['id'] ?? null;
+        $identity = $userId ? "user:{$userId}" : 'ip:' . $request->ip();
+        $cacheKey = "music:view:{$id}:{$identity}";
+
+        if (Cache::add($cacheKey, true, 3600)) {
+            Music::where('_id', $id)->increment('views_count');
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'data' => ['views_count' => $music->fresh()->views_count],
+        ]);
+    }
+
+
+    /**
+     * Get music that's liked by the user
+     */
+    public function liked(Request $request): JsonResponse
+    {
+        $userId = $request->attributes->get('user')['id'] ?? null;
+        if (!$userId) abort(401, 'Authentication required');
+
+        $page = max(1, (int) $request->input('page', 1));
+        $perPage = 10;
+
+        $musicIds = Like::where('user_id', $userId)
+            ->orderBy('created_at', 'desc')
+            ->pluck('music_id')
+            ->toArray();
+
+        if (empty($musicIds)) {
+            return response()->json([
+                'status' => 'success',
+                'data' => ['items' => [], 'total' => 0],
+            ]);
+        }
+
+        $query = Music::whereIn('_id', $musicIds)->with('category');
+        $total = $query->count();
+        $items = $query->orderBy('created_at', 'desc')
+            ->skip(($page - 1) * $perPage)
+            ->take($perPage)
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'items' => MusicResource::collection($items),
+                'total' => $total,
+            ],
+        ]);
     }
 
 
@@ -201,20 +372,14 @@ class MusicController extends Controller
     /**
      * Remove file from the disk
      */
-    private function deleteStoredFile(?string $url, string $folder = 'music'): void
+    private function deleteStoredFile(?string $path): void
     {
-        if (!$url) return;
-
-        $storageUrl = asset('storage/' . $folder);
-        if (!str_starts_with($url, $storageUrl)) {
-            return;
-        }
-
-        $relative = ltrim(substr($url, strlen(asset('storage'))), '/');
+        if (!$path) return;
+        if (str_starts_with($path, 'images/')) return;
 
         $disk = Storage::disk('public');
-        if ($disk->exists($relative)) {
-            $disk->delete($relative);
+        if ($disk->exists($path)) {
+            $disk->delete($path);
         }
     }
 }

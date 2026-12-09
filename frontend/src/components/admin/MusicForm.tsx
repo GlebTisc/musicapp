@@ -136,8 +136,6 @@ export default function MusicForm(props: Props) {
     return (
         <Box component="form" ref={formRef} onSubmit={submit} sx={{ width: '100%', maxWidth: 480, p: 2 }}>
             <Stack spacing={2}>
-                {formError && <Alert severity="error">{formError}</Alert>}
-
                 <InputText
                     label="Title" name="title" startIcon={TextFormat}
                     defaultValue={initial?.title}
@@ -158,6 +156,13 @@ export default function MusicForm(props: Props) {
                     error={!!fieldErrors.category_id?.length}
                     helperText={<FieldErrors errors={fieldErrors.category_id} />}
                     required fullWidth disabled={isPending}
+                    slotProps={{
+                        select: {
+                            MenuProps: {
+                                disableScrollLock: true
+                            }
+                        }
+                    }}
                 >
                     {categories.length === 0 && (
                         <MenuItem value="" disabled>No categories — create one first</MenuItem>
@@ -224,6 +229,8 @@ export default function MusicForm(props: Props) {
                             : isEdit ? 'Save' : 'Create'}
                     </Button>
                 </Stack>
+
+                {formError && <Alert severity="error">{formError}</Alert>}
             </Stack>
         </Box>
     );

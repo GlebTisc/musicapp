@@ -32,7 +32,7 @@ export const adminSections = {
         endpoint: "/api/music",
         schema: undefined,
         columns: [
-            { key: "name", label: "Name" },
+            { key: "title", label: "Title" },
             { key: "artist", label: "Artist" },
         ] satisfies Column<Music>[]
     }

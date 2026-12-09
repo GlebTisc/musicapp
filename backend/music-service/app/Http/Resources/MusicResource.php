@@ -15,16 +15,21 @@ class MusicResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            '_id' => (string) $this->_id,
-            'title' => $this->title,
-            'artist' => $this->artist,
-            'category_id'  => $this->category_id,
-            'duration' => $this->duration,
-            'url' => $this->url,
-            'cover_url' => $this->cover_url,
-            'year' => $this->year,
-            'createdAt' => $this->created_at?->toIso8601String(),
-            'updatedAt' => $this->updated_at?->toIso8601String(),
+            '_id'         => (string) $this->_id,
+            'title'       => $this->title,
+            'artist'      => $this->artist,
+            'category_id' => $this->category_id,
+            'duration'    => $this->duration,
+            'url'         => $this->url ? asset('storage/' . $this->url) : null,
+            'cover_url'   => $this->cover_url
+                ? asset('storage/' . $this->cover_url)
+                : asset('images/default-cover.jpg'),
+            'year'        => $this->year,
+            'views_count'  => (int) ($this->views_count ?? 0),
+            'likes_count'  => (int) ($this->likes_count ?? 0),
+            'liked_by_me'  => (bool) ($this->liked_by_me ?? false),
+            'createdAt'   => $this->created_at?->toIso8601String(),
+            'updatedAt'   => $this->updated_at?->toIso8601String(),
         ];
     }
 }

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { DeleteButton } from "./DeleteButton";
 import { useAuth } from "@/hooks/auth";
 import AdminTableSkeleton from "../skeletons/AdminTableSkeleton";
+import { useEffect, useState } from "react";
 
 export default function AdminTable<T extends { _id: string }>({
     section, columns, rows
@@ -14,7 +15,14 @@ export default function AdminTable<T extends { _id: string }>({
     section: SectionKey, columns: Column<T>[], rows: T[]
 }) {
     const { user, isLoading } = useAuth();
-    const currentUserId = user?._id;
+    const [mounted, setMounted] = useState(false);
+
+    // make client and ssr table render identical
+    useEffect(() => setMounted(true), []);
+
+    if (!mounted) {
+        return <AdminTableSkeleton rows={10} columns={columns.length} />;
+    }
 
     // if rows are empty - return the warning
     if (rows.length === 0) {
@@ -26,6 +34,8 @@ export default function AdminTable<T extends { _id: string }>({
             </Box>
         );
     }
+
+    const currentUserId = user?._id;
 
     // return skeleton if user haven't been loaded yet
     if (isLoading && user === undefined) {

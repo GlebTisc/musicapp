@@ -119,7 +119,7 @@ export async function updateUser(
  */
 export async function createCategory(_prev: FormState, formData: FormData): Promise<FormState> {
     const parsed = CreateCategorySchema.safeParse(Object.fromEntries(formData));
-    if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
+    if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
 
     const result = await proxyFetch({
         method: 'POST',
@@ -147,7 +147,7 @@ export async function updateCategory(
     id: string, _prev: FormState, formData: FormData,
 ): Promise<FormState> {
     const parsed = UpdateCategorySchema.safeParse(Object.fromEntries(formData));
-    if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
+    if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
 
     const result = await proxyFetch({
         method: 'PATCH',
@@ -175,7 +175,7 @@ export async function updateMusic(
     id: string, _prev: FormState, formData: FormData,
 ): Promise<FormState> {
     const parsed = UpdateMusicchema.safeParse(Object.fromEntries(formData));
-    if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
+    if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
 
     const result = await proxyFetch({
         method: 'PATCH',

@@ -9,6 +9,9 @@ export const MusicSchema = z.object({
     url: z.string().nullable().optional(),
     cover_url: z.string().nullable().optional(),
     year: z.number().nullable().optional(),
+    views_count: z.number().int().nonnegative().default(0),
+    likes_count: z.number().int().nonnegative().default(0),
+    liked_by_me: z.boolean().optional(),
 });
 
 export type MusicDTO = z.infer<typeof MusicSchema>;

@@ -6,9 +6,8 @@ use App\Http\Requests\IndexCategoryRequest;
 use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
 use App\Http\Resources\CategoryResource;
-use Category;
+use App\Models\Category;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
@@ -52,7 +51,7 @@ class CategoryController extends Controller
      */
     public function all()
     {
-        $categories = Category::query()->get();
+        $categories = Category::query()->get(['name', 'slug']);
 
         return response()->json([
             'status' => 'success',

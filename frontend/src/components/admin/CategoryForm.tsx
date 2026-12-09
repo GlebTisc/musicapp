@@ -20,8 +20,6 @@ export default function CategoryForm({ action, mode, initial }: Props) {
     return (
         <Box component="form" action={formAction} sx={{ width: '100%', maxWidth: 480, p: 2 }}>
             <Stack spacing={2}>
-                {state?.formError && <Alert severity="error">{state.formError}</Alert>}
-
                 <InputText
                     label="Name"
                     name="name"
@@ -55,6 +53,7 @@ export default function CategoryForm({ action, mode, initial }: Props) {
                         {isPending ? 'Saving...' : mode === 'create' ? 'Create' : 'Save'}
                     </Button>
                 </Stack>
+                {state?.formError && <Alert severity="error">{state.formError}</Alert>}
             </Stack>
         </Box>
     );
