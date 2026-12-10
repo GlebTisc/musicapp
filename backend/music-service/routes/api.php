@@ -6,9 +6,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/category',      [CategoryController::class, 'index']);
 Route::get('/category/all',      [CategoryController::class, 'all']);
+Route::get('/category/random', [CategoryController::class, 'random']);
 Route::get('/category/{id}', [CategoryController::class, 'show'])
     ->where('id', '[a-f0-9]{24}');
+
 Route::get('/music',         [MusicController::class, 'index']);
+Route::get('/music/popular',    [MusicController::class, 'popular']);
+Route::get('/music/liked-most', [MusicController::class, 'mostLiked']);
+Route::get('/music/by-category/{categoryId}', [MusicController::class, 'byCategory'])
+    ->where('categoryId', '[a-f0-9]{24}');
 Route::get('/music/{id}',    [MusicController::class, 'show'])
     ->where('id', '[a-f0-9]{24}');
 Route::post('/music/{id}/view', [MusicController::class, 'view'])

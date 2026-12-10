@@ -26,10 +26,11 @@ Route::prefix('/user')->middleware('throttle:api')->group(function () {
 
 Route::prefix('/category')->middleware('throttle:api')->group(function () {
     Route::get('/', [CategoryServiceProxyController::class, 'get']);
-    Route::get('/{id}', [CategoryServiceProxyController::class, 'getOne'])
-        ->where('id', '[a-f0-9]{24}');
+    Route::get('/random',  [CategoryServiceProxyController::class, 'random']);
     Route::get('/all', [CategoryServiceProxyController::class, 'getAll']);
     Route::post('/', [CategoryServiceProxyController::class, 'create']);
+    Route::get('/{id}', [CategoryServiceProxyController::class, 'getOne'])
+        ->where('id', '[a-f0-9]{24}');
     Route::patch('/{id}', [CategoryServiceProxyController::class, 'update'])
         ->where('id', '[a-f0-9]{24}');
     Route::delete('/{id}', [CategoryServiceProxyController::class, 'delete'])
@@ -38,10 +39,12 @@ Route::prefix('/category')->middleware('throttle:api')->group(function () {
 
 Route::prefix('/music')->middleware('throttle:api')->group(function () {
     Route::get('/',    [MusicServiceProxyController::class, 'get']);
+    Route::post('/',      [MusicServiceProxyController::class, 'create']);
     Route::get('/liked',   [MusicServiceProxyController::class, 'liked']);
+    Route::get('/popular',     [MusicServiceProxyController::class, 'popular']);
+    Route::get('/liked-most',  [MusicServiceProxyController::class, 'mostLiked']);
     Route::get('/{id}', [MusicServiceProxyController::class, 'getOne'])
         ->where('id', '[a-f0-9]{24}');
-    Route::post('/',      [MusicServiceProxyController::class, 'create']);
     Route::patch('/{id}', [MusicServiceProxyController::class, 'update'])
         ->where('id', '[a-f0-9]{24}');
     Route::post('/{id}',  [MusicServiceProxyController::class, 'updateFull'])
@@ -58,4 +61,6 @@ Route::prefix('/music')->middleware('throttle:api')->group(function () {
         ->where('id', '[a-f0-9]{24}');
     Route::delete('/{id}/like', [MusicServiceProxyController::class, 'unlike'])
         ->where('id', '[a-f0-9]{24}');
+    Route::get('/by-category/{categoryId}', [MusicServiceProxyController::class, 'byCategory'])
+        ->where('categoryId', '[a-f0-9]{24}');
 });

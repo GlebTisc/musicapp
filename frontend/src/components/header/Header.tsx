@@ -1,6 +1,6 @@
 "use client";
 
-import { 
+import {
     AppBar, IconButton, Toolbar, Typography, List,
     ListItemButton, ListItemIcon, ListItemText, Box, useMediaQuery
 } from "@mui/material";
@@ -17,17 +17,16 @@ const sideMenuItems: SideMenuItem[] = [
         label: "Home",
         href: "/",
         icon: HomeFilled
-    } 
+    }
 ];
 
 interface SideMenuItem {
-  label: string,
-  href: string,
-  icon: SvgIconComponent | undefined
+    label: string,
+    href: string,
+    icon: SvgIconComponent | undefined
 }
 
-export default function Header({children}: {children: React.ReactNode})
-{
+export default function Header({ children }: { children: React.ReactNode }) {
     const [mobileOpen, setMobileOpen] = useState<boolean>(false);
     const [desktopOpen, setDesktopOpen] = useState<boolean>(true);
     const [isDrawerClosing, setIsDrawerClosing] = useState<boolean>(false);
@@ -49,15 +48,15 @@ export default function Header({children}: {children: React.ReactNode})
         setIsDrawerClosing(false);
     };
 
-    return (<Box sx={{display: "flex", flexDirection: "column", minHeight: '100vh'}}>
-        <AppBar position="fixed" sx={{boxShadow: "none"}}>
-            <Toolbar variant="dense" sx={{display: "flex", flexDirection: "row", justifyContent: "space-between"}}>
+    return (<Box sx={{ display: "flex", flexDirection: "column", minHeight: '100vh' }}>
+        <AppBar position="fixed" sx={{ boxShadow: "none" }}>
+            <Toolbar variant="dense" sx={{ display: "flex", flexDirection: "row", justifyContent: "space-between" }}>
                 <Box component="div" sx={{
                     minWidth: "200px",
                     display: "flex",
                     alignItems: "center"
                 }}>
-                    <IconButton 
+                    <IconButton
                         size="large"
                         edge="start"
                         color="inherit"
@@ -80,10 +79,10 @@ export default function Header({children}: {children: React.ReactNode})
             </Toolbar>
         </AppBar>
         <Toolbar variant="dense" />
-        <Box sx={{display: "flex", flexGrow: 1}}>
+        <Box sx={{ display: "flex", flexGrow: 1 }}>
             <HeaderDrawer
-                isDesktop = {isDesktop}
-                isOpen = {isDrawerOpen}
+                isDesktop={isDesktop}
+                isOpen={isDrawerOpen}
                 onClose={() => {
                     setMobileOpen(false);
                     setIsDrawerClosing(true);
@@ -101,7 +100,18 @@ export default function Header({children}: {children: React.ReactNode})
                     }
                 </List>
             </HeaderDrawer>
-            <Box sx={{display: "flex", flexGrow: 1}}>
+            <Box
+                sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    flexGrow: 1,
+                    flexShrink: 1,
+                    flexBasis: 0,
+                    minWidth: 0,
+                    overflow: "hidden",
+                    containerType: "inline-size",
+                }}
+            >
                 {children}
             </Box>
         </Box>

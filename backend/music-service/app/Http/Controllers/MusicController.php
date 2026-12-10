@@ -47,12 +47,12 @@ class MusicController extends Controller
 
         $userId = $request->attributes->get('user')['id'] ?? null;
         if ($userId && empty($items) === false) {
-            $musicIds = $items->pluck('_id')->map(fn ($id) => (string) $id)->toArray();
+            $musicIds = $items->pluck('_id')->map(fn($id) => (string) $id)->toArray();
             $likedIds = Like::where('user_id', $userId)
                 ->whereIn('music_id', $musicIds)
                 ->pluck('music_id')
                 ->toArray();
-            
+
             $items->each(function ($m) use ($likedIds) {
                 $m->liked_by_me = in_array((string) $m->_id, $likedIds, true);
             });
@@ -381,5 +381,66 @@ class MusicController extends Controller
         if ($disk->exists($path)) {
             $disk->delete($path);
         }
+    }
+
+
+    /**
+     * The most viewed songs
+     */
+    public function popular(Request $request): JsonResponse
+    {
+        $items = Music::query()
+            ->with('category')
+            ->orderBy('views_count', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->limit(20)
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data'   => ['items' => MusicResource::collection($items), 'total' => $items->count()],
+        ]);
+    }
+
+
+    /**
+     * The most liked songs
+     */
+    public function mostLiked(Request $request): JsonResponse
+    {
+        $items = Music::query()
+            ->with('category')
+            ->orderBy('likes_count', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->limit(20)
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data'   => ['items' => MusicResource::collection($items), 'total' => $items->count()],
+        ]);
+    }
+
+
+    /**
+     * Get music by category
+     */
+    public function byCategory(Request $request, string $categoryId): JsonResponse
+    {
+        if (!Category::where('_id', $categoryId)->exists()) {
+            abort(404, 'Category not found');
+        }
+
+        $items = Music::query()
+            ->with('category')
+            ->where('category_id', $categoryId)
+            ->orderBy('created_at', 'desc')
+            ->limit(20)
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data'   => ['items' => MusicResource::collection($items), 'total' => $items->count()],
+        ]);
     }
 }

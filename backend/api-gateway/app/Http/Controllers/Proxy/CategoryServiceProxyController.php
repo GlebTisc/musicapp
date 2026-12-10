@@ -75,4 +75,13 @@ class CategoryServiceProxyController extends Controller
     {
         return $this->proxyResponse($this->client->deleteCategory($request->cookies->all(), $id));
     }
+
+
+    /**
+     * GET /category/random
+     */
+    public function random(Request $request): Response
+    {
+        return $this->client->randomCategories($request->cookies->all());
+    }
 }

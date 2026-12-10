@@ -1,7 +1,7 @@
-"use client"
+'use client';
 
-import { mainTheme } from "@/themes/theme";
-import { Drawer } from "@mui/material";
+import { Box, Drawer } from '@mui/material';
+import { mainTheme } from '@/themes/theme';
 
 interface HeaderDrawerProps {
     children: React.ReactNode;
@@ -11,54 +11,61 @@ interface HeaderDrawerProps {
     onTransitionEnd: () => void;
 }
 
-const APP_BAR_HEIGHT = "48px";
-
-export default function HeaderDrawer({children, isDesktop, isOpen, onClose, onTransitionEnd}:  HeaderDrawerProps)
-{
-    const drawerWidth = isDesktop 
-        ? mainTheme.layout.drawer.width.desktop 
+export default function HeaderDrawer({
+    children, isDesktop, isOpen, onClose, onTransitionEnd,
+}: HeaderDrawerProps) {
+    const drawerWidth = isDesktop
+        ? mainTheme.layout.drawer.width.desktop
         : mainTheme.layout.drawer.width.mobile;
 
-    return (isDesktop
-        ? <Drawer
-            variant="persistent" 
-            open={isOpen}
+    // mobile view
+    if (!isDesktop) {
+        return (
+            <Drawer
+                variant="temporary"
+                open={isOpen}
+                onClose={onClose}
+                ModalProps={{ keepMounted: true }}
+                sx={{
+                    '& .MuiDrawer-paper': {
+                        width: drawerWidth,
+                        boxSizing: 'border-box',
+                    },
+                }}
+            >
+                {children}
+            </Drawer>
+        );
+    }
+
+    // desktop
+    return (
+        <Box
             sx={{
                 width: isOpen ? drawerWidth : 0,
                 flexShrink: 0,
+                overflow: 'hidden',
                 transition: mainTheme.transitions.create('width', {
                     easing: mainTheme.transitions.easing.sharp,
                     duration: mainTheme.transitions.duration.leavingScreen,
                 }),
-                '& .MuiDrawer-paper': {
+            }}
+            onTransitionEnd={onTransitionEnd}
+        >
+            <Box
+                sx={{
                     width: drawerWidth,
-                    position: 'fixed',
-                    top: APP_BAR_HEIGHT,
-                    height: `calc(100% - ${APP_BAR_HEIGHT})`,
-                    overflowY: "auto",
+                    height: '100%',
+                    overflowY: 'auto',
                     whiteSpace: 'nowrap',
                     boxSizing: 'border-box',
-                },
-            }}
-            onTransitionEnd={onTransitionEnd}
-        >
-            {children}
-        </Drawer>
-        : <Drawer
-            variant="temporary"
-            open={isOpen}
-            onClose={onClose}
-            ModalProps={{keepMounted: true}}
-            onTransitionEnd={onTransitionEnd}
-            sx={{
-                '& .MuiDrawer-paper': {
-                    width: drawerWidth,
-                    boxSizing: 'border-box',
-                    top: APP_BAR_HEIGHT
-                },
-            }}
-        >
-            {children}
-        </Drawer>
+                    borderRight: '1px solid',
+                    borderColor: 'divider',
+                    bgcolor: 'background.paper',
+                }}
+            >
+                {children}
+            </Box>
+        </Box>
     );
 }

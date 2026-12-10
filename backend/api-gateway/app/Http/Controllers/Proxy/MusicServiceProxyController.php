@@ -162,7 +162,7 @@ class MusicServiceProxyController extends Controller
 
 
     /**
-     * GET music/liked
+     * GET /music/liked
      */
     public function liked(Request $request): JsonResponse
     {
@@ -170,5 +170,32 @@ class MusicServiceProxyController extends Controller
             $request->cookies->all(),
             $request->only(['page']),
         ));
+    }
+
+
+    /**
+     * GET /music/popular
+     */
+    public function popular(Request $request): Response
+    {
+        return $this->client->popular($request->cookies->all());
+    }
+
+
+    /**
+     * GET /music/liked-most
+     */
+    public function mostLiked(Request $request): Response
+    {
+        return $this->client->mostLiked($request->cookies->all());
+    }
+
+
+    /**
+     * GET /music/by-category/{categoryId}
+     */
+    public function byCategory(Request $request, string $categoryId): Response
+    {
+        return $this->client->byCategory($request->cookies->all(), $categoryId);
     }
 }

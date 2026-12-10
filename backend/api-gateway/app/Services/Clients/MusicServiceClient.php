@@ -223,4 +223,44 @@ class MusicServiceClient extends BaseClient
         return $this->withCookies($this->jsonClient(), $cookies)
             ->get('/music/liked', $queryParams);
     }
+
+
+    /**
+     * Get the most viewed songs
+     */
+    public function popular(array $cookies): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->get('/music/popular');
+    }
+
+
+    /**
+     * Get the most liked songs
+     */
+    public function mostLiked(array $cookies): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->get('/music/liked-most');
+    }
+
+
+    /**
+     * Get music per category
+     */
+    public function byCategory(array $cookies, string $categoryId): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->get('/music/by-category/' . rawurlencode($categoryId));
+    }
+
+
+    /**
+     * Get random categories
+     */
+    public function randomCategories(array $cookies): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->get('/category/random');
+    }
 }

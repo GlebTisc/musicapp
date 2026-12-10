@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateCategoryRequest;
 use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
@@ -117,5 +118,30 @@ class CategoryController extends Controller
 
         $category->delete();
         return response()->json(['status' => 'success']);
+    }
+
+
+    /**
+     * Get random categories for the main page
+     */
+    public function random(Request $request): JsonResponse
+    {
+        $categories = Category::raw(function ($collection) {
+            return $collection->aggregate([
+                ['$sample' => ['size' => 5]],
+            ]);
+        });
+
+        return response()->json([
+            'status' => 'success',
+            'data'   => [
+                'items' => $categories->map(fn($c) => [
+                    '_id'  => (string) $c->_id,
+                    'name' => $c->name,
+                    'slug' => $c->slug,
+                ]),
+                'total' => $categories->count(),
+            ],
+        ]);
     }
 }
