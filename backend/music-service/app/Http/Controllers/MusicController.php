@@ -69,11 +69,22 @@ class MusicController extends Controller
 
 
     /**
-     * Get category
+     * Get music
      */
-    public function show(string $id): JsonResponse
+    public function show(Request $request, string $id): JsonResponse
     {
         $music = Music::with('category')->findOrFail($id);
+        $userId = $request->attributes->get('user')['id'] ?? null;
+
+        $music->guest_views_remaining = !$userId
+            ? $this->guestRemaining($request)
+            : null;
+
+        if ($userId) {
+            $music->liked_by_me = Like::where('user_id', $userId)
+                ->where('music_id', $id)
+                ->exists();
+        }
 
         return response()->json([
             'status' => 'success',
@@ -298,18 +309,53 @@ class MusicController extends Controller
     public function view(Request $request, string $id): JsonResponse
     {
         $music = Music::findOrFail($id);
-
         $userId = $request->attributes->get('user')['id'] ?? null;
-        $identity = $userId ? "user:{$userId}" : 'ip:' . $request->ip();
-        $cacheKey = "music:view:{$id}:{$identity}";
 
-        if (Cache::add($cacheKey, true, 3600)) {
+        if (!$userId) {
+            $limit = (int) config('app.guest_view_limit', 10);
+            $key = $this->getGuestKey($request);
+            $current = (int) Cache::get($key, 0);
+
+            // check if views for guest have ended
+            if ($current >= $limit) {
+                return response()->json([
+                    'error'   => 'GuestViewLimitReached',
+                    'message' => 'You\'ve reached the free listening limit. Sign in to continue.',
+                    'status'  => 401,
+                    'details'    => ['limit' => $limit],
+                ], 401);
+            }
+
+            $newCount = $current + 1;
+            Cache::put($key, $newCount, now()->addDays(30));
+
+            // increment number of views (1 view from the same user per 10 minutes)
+            $dedupeKey = "music:view:{$id}:guest:" . hash('sha256', $request->ip() ?? '');
+            if (Cache::add($dedupeKey, true, 600)) {
+                Music::where('_id', $id)->increment('views_count');
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'data'   => [
+                    'views_count'           => (int) $music->fresh()->views_count,
+                    'guest_views_remaining' => max(0, $limit - $newCount),
+                ],
+            ]);
+        }
+
+        $dedupeKey = "music:view:{$id}:user:{$userId}";
+
+        if (Cache::add($dedupeKey, true, 600)) {
             Music::where('_id', $id)->increment('views_count');
         }
 
         return response()->json([
             'status' => 'success',
-            'data' => ['views_count' => $music->fresh()->views_count],
+            'data' => [
+                'views_count' => $music->fresh()->views_count,
+                'guest_views_remaining' => null,
+            ],
         ]);
     }
 
@@ -442,5 +488,27 @@ class MusicController extends Controller
             'status' => 'success',
             'data'   => ['items' => MusicResource::collection($items), 'total' => $items->count()],
         ]);
+    }
+
+
+    /**
+     * Generate key for the guest user
+     */
+    private function getGuestKey(Request $request): string
+    {
+        return 'guest_views:' . hash(
+            'sha256',
+            ($request->ip() ?? '') . '|' . ($request->userAgent() ?? '')
+        );
+    }
+
+
+    /**
+     * Get views remaining for the guest
+     */
+    private function getGuestRemaining(Request $request): int
+    {
+        $count = (int) Cache::get($this->getGuestKey($request), 0);
+        return max(0, (int) config('app.guest_view_limit', 10) - $count);
     }
 }

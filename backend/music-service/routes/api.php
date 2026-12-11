@@ -1,24 +1,31 @@
 <?php
 
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\MusicController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/category',      [CategoryController::class, 'index']);
-Route::get('/category/all',      [CategoryController::class, 'all']);
+Route::get('/category',        [CategoryController::class, 'index']);
+Route::get('/category/all',    [CategoryController::class, 'all']);
 Route::get('/category/random', [CategoryController::class, 'random']);
-Route::get('/category/{id}', [CategoryController::class, 'show'])
+Route::get('/category/{id}',   [CategoryController::class, 'show'])
     ->where('id', '[a-f0-9]{24}');
 
-Route::get('/music',         [MusicController::class, 'index']);
 Route::get('/music/popular',    [MusicController::class, 'popular']);
 Route::get('/music/liked-most', [MusicController::class, 'mostLiked']);
 Route::get('/music/by-category/{categoryId}', [MusicController::class, 'byCategory'])
     ->where('categoryId', '[a-f0-9]{24}');
-Route::get('/music/{id}',    [MusicController::class, 'show'])
-    ->where('id', '[a-f0-9]{24}');
-Route::post('/music/{id}/view', [MusicController::class, 'view'])
-    ->where('id', '[a-f0-9]{24}');
+
+// routes, where guest functionality is needed
+Route::middleware('optional-auth')->group(function () {
+    Route::get('/music',         [MusicController::class, 'index']);
+    Route::get('/music/{id}',    [MusicController::class, 'show'])
+        ->where('id', '[a-f0-9]{24}');
+    Route::post('/music/{id}/view', [MusicController::class, 'view'])
+        ->where('id', '[a-f0-9]{24}');
+    Route::get('/music/{id}/comments', [CommentController::class, 'index'])
+        ->where('id', '[a-f0-9]{24}');
+});
 
 // authenticated user
 Route::middleware('jwt')->group(function () {
@@ -27,6 +34,11 @@ Route::middleware('jwt')->group(function () {
         ->where('id', '[a-f0-9]{24}');
     Route::delete('/music/{id}/like', [MusicController::class, 'unlike'])
         ->where('id', '[a-f0-9]{24}');
+
+    Route::post('/music/{id}/comments', [CommentController::class, 'store'])
+        ->where('id', '[a-f0-9]{24}');
+    Route::patch('/music/{id}/comments/{commentId}', [CommentController::class, 'update'])
+        ->where(['id' => '[a-f0-9]{24}', 'commentId' => '[a-f0-9]{24}']);
 });
 
 // admin routes
@@ -49,4 +61,7 @@ Route::middleware(['jwt', 'admin'])->group(function () {
         ->where('id', '[a-f0-9]{24}');
     Route::post('/music/{id}/cover', [MusicController::class, 'replaceCover'])
         ->where('id', '[a-f0-9]{24}');
+
+    Route::delete('/music/{id}/comments/{commentId}', [CommentController::class, 'destroy'])
+        ->where(['id' => '[a-f0-9]{24}', 'commentId' => '[a-f0-9]{24}']);
 });

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { PasswordField, RoleField, UserCoreSchema } from './user';
 import { CategorySchema, NameField, SlugField } from './category';
 import { MusicMetaDTO, MusicMetaSchema, MusicSchema } from './music';
+import { CommentSchema } from './comment';
 
 /**
  * Wrapper for admin response
@@ -66,5 +67,7 @@ export const MusicItemApiResponse = singleApiItemResponse(MusicSchema);
 export const CreateMusicSchema = MusicMetaSchema;
 export type CreateMusicDTO = MusicMetaDTO;
 
-export const UpdateMusicchema = MusicMetaSchema;
+export const UpdateMusicSchema = MusicMetaSchema;
 export type UpdateMusicDTO = MusicMetaDTO;
+
+export const CommentListSchema = listResponse(CommentSchema);

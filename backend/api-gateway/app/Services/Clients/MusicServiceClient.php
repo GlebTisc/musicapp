@@ -263,4 +263,44 @@ class MusicServiceClient extends BaseClient
         return $this->withCookies($this->jsonClient(), $cookies)
             ->get('/category/random');
     }
+
+
+    /**
+     * Get comments for the song
+     */
+    public function getComments(array $cookies, string $musicId, array $query): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->get('/music/' . rawurlencode($musicId) . '/comments', $query);
+    }
+
+
+    /**
+     * Create the comment
+     */
+    public function createComment(array $cookies, string $musicId, array $fields): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->post('/music/' . rawurlencode($musicId) . '/comments', $fields);
+    }
+
+
+    /**
+     * Update the comment
+     */
+    public function updateComment(array $cookies, string $musicId, string $commentId, array $fields): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->patch('/music/' . rawurlencode($musicId) . '/comments/' . rawurlencode($commentId), $fields);
+    }
+
+
+    /**
+     * Delete the comment
+     */
+    public function deleteComment(array $cookies, string $musicId, string $commentId): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->delete('/music/' . rawurlencode($musicId) . '/comments/' . rawurlencode($commentId));
+    }
 }

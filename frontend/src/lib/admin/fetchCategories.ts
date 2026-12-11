@@ -1,5 +1,5 @@
 import { proxyFetch } from '@/lib/proxyFetch';
-import { CategoryListSchema } from '@/schemas/admin';
+import { CategoryListSchema } from '@/schemas/crud';
 import { CategoryDTO } from '@/schemas/category';
 
 /**

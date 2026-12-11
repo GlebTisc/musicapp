@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    // view limit for unauthorized users (guests)
+    'guest_view_limit' => (int) env('GUEST_VIEW_LIMIT', 10),
 ];

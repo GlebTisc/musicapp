@@ -10,7 +10,7 @@ import ButtonOutline from '@/components/ButtonOutline';
 import { uploadApi } from '@/lib/uploadApi';
 import { toApiError, isApiErrorPayload } from '@/lib/apiError';
 import { CategoryDTO } from '@/schemas/category';
-import { CreateMusicSchema } from '@/schemas/admin';
+import { CreateMusicSchema } from '@/schemas/crud';
 
 const MAX_AUDIO_MB = 50;
 const MAX_COVER_MB = 5;

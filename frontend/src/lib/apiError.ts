@@ -1,4 +1,4 @@
-import { isAxiosError } from "axios";
+import { AxiosError, isAxiosError } from "axios";
 import { ApiErrorDetail, ApiErrorPayload } from "@/types";
 import { ProxyFailure } from "./proxyFetch";
 
@@ -36,6 +36,25 @@ export const isApiErrorPayload = (payload: unknown): payload is ApiErrorPayload 
 
     return true;
 };
+
+type GuestLimitPayload = {
+    error: 'GuestViewLimitReached';
+    message: string;
+    status: 401;
+    details: { limit: number };
+};
+
+// typeguard for guest view limiting error
+export function isGuestLimitError(err: unknown): err is AxiosError<GuestLimitPayload> {
+    if (!isAxiosError(err) || err.response?.status !== 401) return false;
+    const data = err.response.data;
+
+    return (
+        typeof data === 'object' && data !== null &&
+        'error' in data && data.error === 'GuestViewLimitReached' &&
+        'status' in data && data.status === 401
+    );
+}
 
 /**
  * Typeguard to prove that response contains valid details

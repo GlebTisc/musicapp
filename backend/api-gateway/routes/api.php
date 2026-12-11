@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Proxy\CategoryServiceProxyController;
+use App\Http\Controllers\Proxy\CommentServiceProxyController;
 use App\Http\Controllers\Proxy\MusicServiceProxyController;
 use App\Http\Controllers\Proxy\UserServiceProxyController;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,16 @@ Route::prefix('/category')->middleware('throttle:api')->group(function () {
         ->where('id', '[a-f0-9]{24}');
 });
 
+Route::prefix('/music/{id}/comments')
+    ->where(['id' => '[a-f0-9]{24}'])
+    ->middleware('throttle:api')
+    ->group(function () {
+        Route::get('/',   [CommentServiceProxyController::class, 'index']);
+        Route::post('/',  [CommentServiceProxyController::class, 'store']);
+        Route::patch('/{commentId}', [CommentServiceProxyController::class, 'update']);
+        Route::delete('/{commentId}', [CommentServiceProxyController::class, 'destroy']);
+    });
+
 Route::prefix('/music')->middleware('throttle:api')->group(function () {
     Route::get('/',    [MusicServiceProxyController::class, 'get']);
     Route::post('/',      [MusicServiceProxyController::class, 'create']);
@@ -45,6 +56,7 @@ Route::prefix('/music')->middleware('throttle:api')->group(function () {
     Route::get('/liked-most',  [MusicServiceProxyController::class, 'mostLiked']);
     Route::get('/{id}', [MusicServiceProxyController::class, 'getOne'])
         ->where('id', '[a-f0-9]{24}');
+
     Route::patch('/{id}', [MusicServiceProxyController::class, 'update'])
         ->where('id', '[a-f0-9]{24}');
     Route::post('/{id}',  [MusicServiceProxyController::class, 'updateFull'])
@@ -55,6 +67,7 @@ Route::prefix('/music')->middleware('throttle:api')->group(function () {
         ->where('id', '[a-f0-9]{24}');
     Route::delete('/{id}', [MusicServiceProxyController::class, 'delete'])
         ->where('id', '[a-f0-9]{24}');
+
     Route::post('/{id}/view', [MusicServiceProxyController::class, 'view'])
         ->where('id', '[a-f0-9]{24}');
     Route::post('/{id}/like', [MusicServiceProxyController::class, 'like'])

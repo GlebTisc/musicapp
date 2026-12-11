@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { adminSections, type SectionKey } from './_lib/sections';
 import { ProxyFailure, proxyFetch } from '@/lib/proxyFetch';
 import { detailsToFieldErrors, hasApiErrorDetails } from '@/lib/apiError';
-import { CreateCategorySchema, CreateUserSchema, UpdateCategorySchema, UpdateMusicchema, UpdateUserSchema, type CreateUserDTO, } from '@/schemas/admin';
+import { CreateCategorySchema, CreateUserSchema, UpdateCategorySchema, UpdateMusicSchema, UpdateUserSchema, type CreateUserDTO, } from '@/schemas/crud';
 
 export type FormState = {
     fieldErrors?: Record<string, string[]>;
@@ -174,7 +174,7 @@ export async function updateCategory(
 export async function updateMusic(
     id: string, _prev: FormState, formData: FormData,
 ): Promise<FormState> {
-    const parsed = UpdateMusicchema.safeParse(Object.fromEntries(formData));
+    const parsed = UpdateMusicSchema.safeParse(Object.fromEntries(formData));
     if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
 
     const result = await proxyFetch({

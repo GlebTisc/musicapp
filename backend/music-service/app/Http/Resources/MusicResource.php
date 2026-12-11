@@ -30,6 +30,7 @@ class MusicResource extends JsonResource
             'liked_by_me'  => (bool) ($this->liked_by_me ?? false),
             'createdAt'   => $this->created_at?->toIso8601String(),
             'updatedAt'   => $this->updated_at?->toIso8601String(),
+            'guest_views_remaining' => $this->guest_views_remaining
         ];
     }
 }

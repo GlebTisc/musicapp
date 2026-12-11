@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Box, Typography } from '@mui/material';
-import { MusicItemApiResponse } from '@/schemas/admin';
+import { MusicItemApiResponse } from '@/schemas/crud';
 import { proxyFetch } from '@/lib/proxyFetch';
 import MusicForm from '@/components/admin/MusicForm';
 import { fetchAllCategories } from '@/lib/admin/fetchCategories';

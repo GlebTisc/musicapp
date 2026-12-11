@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'jwt'   => \App\Http\Middleware\JwtAuth::class,
             'admin' => \App\Http\Middleware\AdminOnly::class,
+            'optional-auth' => \App\Http\Middleware\OptionalAuth::class
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

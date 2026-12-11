@@ -12,6 +12,7 @@ export const MusicSchema = z.object({
     views_count: z.number().int().nonnegative().default(0),
     likes_count: z.number().int().nonnegative().default(0),
     liked_by_me: z.boolean().optional(),
+    guest_views_remaining: z.number().int().nonnegative().nullable().optional(),
 });
 
 export type MusicDTO = z.infer<typeof MusicSchema>;

@@ -40,6 +40,7 @@ class JwtAuth
         $request->attributes->set('user', [
             'id' => $payload->id ?? null,
             'role' => $payload->role ?? null,
+            'username' => $payload->username ?? null
         ]);
 
         return $next($request);

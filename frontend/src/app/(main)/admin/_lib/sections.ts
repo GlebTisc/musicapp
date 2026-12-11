@@ -1,4 +1,4 @@
-import { UserListSchema } from "@/schemas/admin";
+import { UserListSchema } from "@/schemas/crud";
 import { Category, Music, User } from "@/types";
 
 export type Column<T> = {

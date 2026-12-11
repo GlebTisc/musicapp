@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Box, Typography } from '@mui/material';
-import { UserItemApiResponse } from '@/schemas/admin';
+import { UserItemApiResponse } from '@/schemas/crud';
 import { proxyFetch } from '@/lib/proxyFetch';
 import { updateUser } from '../../../actions';
 import UserForm from '@/components/admin/UserForm';

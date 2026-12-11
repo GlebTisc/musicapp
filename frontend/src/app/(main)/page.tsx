@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material';
 import { proxyFetch } from '@/lib/proxyFetch';
-import { MusicListSchema, CategoryListSchema } from '@/schemas/admin';
+import { MusicListSchema, CategoryListSchema } from '@/schemas/crud';
 import Section from '@/components/main/Section';
 
 const LIMIT = 20;

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Box, Typography } from '@mui/material';
-import { CategoryItemApiResponse } from '@/schemas/admin';
+import { CategoryItemApiResponse } from '@/schemas/crud';
 import { proxyFetch } from '@/lib/proxyFetch';
 import { updateCategory } from '../../../actions';
 import CategoryForm from '@/components/admin/CategoryForm';
