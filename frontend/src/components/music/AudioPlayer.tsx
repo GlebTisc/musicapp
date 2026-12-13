@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Box, Button, Typography } from '@mui/material';
 import { Visibility, Login as LoginIcon } from '@mui/icons-material';
 import { api } from '@/lib/api';
-import { isGuestLimitError, toApiError } from '@/lib/apiError';
+import { toApiError } from '@/lib/apiError';
 
 type Props = {
     musicId: string;
@@ -15,32 +15,38 @@ type Props = {
     initialGuestRemaining: number | null;
 };
 
-export function AudioPlayer({ musicId, src, canPlay, initialViews, initialGuestRemaining }: Props) {
+export function AudioPlayer({
+    musicId, src, canPlay, initialViews, initialGuestRemaining,
+}: Props) {
     const router = useRouter();
-    const viewedRef = useRef(false);
+    const countedRef = useRef(false);
+
     const [views, setViews] = useState(initialViews);
     const [remaining, setRemaining] = useState(initialGuestRemaining);
 
-    const handlePlay = async () => {
-        if (viewedRef.current) return;
-        viewedRef.current = true;
-
+    const sendView = async () => {
         try {
             const res = await api.post(`/api/music/${musicId}/view`);
-            const data = res.data.data;
+            const data = res.data.data as {
+                views_count: number;
+                guest_views_remaining: number | null;
+            };
             setViews(data.views_count);
-
-            if (data.guest_views_remaining !== undefined && data.guest_views_remaining !== null) {
-                setRemaining(data.guest_views_remaining);
-            }
+            setRemaining(data.guest_views_remaining);
         } catch (err: unknown) {
-            if (isGuestLimitError(err)) {
-                router.push('/login');
-            }
-
-            const payload = toApiError(err);
-            console.error('Fetching views failed: ', payload.message);
+            console.error('View failed:', toApiError(err).message);
         }
+    };
+
+    const handlePlay = () => {
+        if (countedRef.current) return;
+        countedRef.current = true;
+        sendView();
+    };
+
+    const handleEnded = () => {
+        // user listened to the song => new view
+        countedRef.current = false;
     };
 
     if (!canPlay || !src) {
@@ -52,11 +58,7 @@ export function AudioPlayer({ musicId, src, canPlay, initialViews, initialGuestR
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                     Sign in to keep listening to unlimited music.
                 </Typography>
-                <Button
-                    variant="contained"
-                    startIcon={<LoginIcon />}
-                    onClick={() => router.push(`/login?next=/music/${musicId}`)}
-                >
+                <Button variant="contained" startIcon={<LoginIcon />} onClick={() => router.push('/login')}>
                     Sign in
                 </Button>
             </Box>
@@ -65,7 +67,13 @@ export function AudioPlayer({ musicId, src, canPlay, initialViews, initialGuestR
 
     return (
         <Box sx={{ mb: 4 }}>
-            <audio src={src} controls onPlay={handlePlay} style={{ width: '100%' }} />
+            <audio
+                src={src}
+                controls
+                style={{ width: '100%' }}
+                onPlay={handlePlay}
+                onEnded={handleEnded}
+            />
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>
                 <Visibility fontSize="small" color="action" />
                 <Typography variant="caption" color="text.secondary">

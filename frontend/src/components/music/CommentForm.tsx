@@ -31,8 +31,7 @@ export function CommentForm({ musicId, onCreated }: Props) {
             if (parsed.success) onCreated(parsed.data);
             setText('');
         } catch (err: unknown) {
-            const payload = toApiError(err);
-            setError(payload.message || 'Failed to post comments')
+            setError(toApiError(err).message || 'Failed to post comments')
         } finally {
             setPending(false);
         }

@@ -41,8 +41,7 @@ export function CommentsSection({ musicId, isAuthenticated }: Props) {
             setComments((prev) => pageNum === 1 ? items : [...prev, ...items]);
             setPage(pageNum);
         } catch (err: unknown) {
-            const payload = toApiError(err);
-            setError(payload.message || 'Failed to load comments')
+            setError(toApiError(err).message || 'Failed to load comments')
         } finally {
             setLoading(false);
         }

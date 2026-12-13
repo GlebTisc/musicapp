@@ -1,7 +1,7 @@
-import { Box } from "@mui/material";
-import FieldSkeleton from "@/components/skeletons/FieldSkeleton";
+import { Box } from '@mui/material';
+import FieldSkeleton from '@/components/skeletons/FieldSkeleton';
 
-const CARD_WIDTH = 'clamp(120px, 12cqw, 180px)';;
+const CARD_WIDTH = 'clamp(120px, 12cqw, 180px)';
 
 export default function MusicCardSkeleton() {
     return (

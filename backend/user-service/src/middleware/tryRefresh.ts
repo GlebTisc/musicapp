@@ -1,11 +1,21 @@
 import crypto from 'crypto';
-import type { Request, Response, NextFunction } from 'express';
+import { type Request, type Response, type NextFunction, response } from 'express';
 import RefreshToken from '../models/RefreshToken';
 import User from '../models/User';
 import config from '../config';
 import { setAccessTokenCookie, setRefreshTokenCookie } from '../utils/cookies';
 import { getPrivateKey, getPublicKey } from 'src/utils/keys';
 import { jwtVerify, SignJWT } from 'jose';
+import { isJwtExpiredError } from 'src/utils/typeguards';
+
+const GRACE_MS = 10_000;
+
+function clearCookies (request: Request, response: Response): void {
+    response.clearCookie('accessToken');
+    response.clearCookie('refreshToken');
+    delete request.cookies.accessToken;
+    delete request.cookies.refreshToken;
+};
 
 /**
  * An attempt to refresh JWT access token
@@ -27,8 +37,8 @@ export const tryRefresh = async (
         const key = await getPublicKey();
         await jwtVerify(accessToken, key, { algorithms: ['RS256'] });
         return next();
-    } catch (error: any) {
-        if (error.code !== 'ERR_JWT_EXPIRED') return next();
+    } catch (error: unknown) {
+        if (!isJwtExpiredError(error)) return next();
     }
 
     // access token is expired, check refresh token
@@ -38,33 +48,44 @@ export const tryRefresh = async (
     try {
         const storedRefresh = await RefreshToken.findOne({token: refreshToken});
 
-        if (!storedRefresh) return next();
+        if (!storedRefresh) {
+            clearCookies(req, res);
+            return next();
+        }
 
         // token is compromised
         if (storedRefresh.isRevoked) {
-            // revoke the token's family
-            await RefreshToken.updateMany(
-                { family: storedRefresh.family },
-                { $set: {isRevoked: true} }
-            );
+            const revokedAt = storedRefresh.revokedAt?.getTime?.() ?? 0;
+            const isRace = revokedAt > 0 && Date.now() - revokedAt < GRACE_MS;
+
+            if (!isRace) {
+                // revoke the token's family
+                await RefreshToken.updateMany(
+                    { family: storedRefresh.family },
+                    { $set: {isRevoked: true} }
+                );
+            }
 
             // clear cookies
-            res.clearCookie('accessToken');
-            res.clearCookie('refreshToken');
+            clearCookies(req, res);
             return next();
         }
 
         // check if session is expired
         if (storedRefresh.sessionExpiresAt < new Date()) {
-            await await RefreshToken.updateMany(
+            await RefreshToken.updateMany(
                 { family: storedRefresh.family },
                 { $set: {isRevoked: true} }
             );
+            clearCookies(req, res);
             return next();
         }
 
         const user = await User.findById(storedRefresh.userId);
-        if (!user) return next();
+        if (!user) {
+            clearCookies(req, res);
+            return next();
+        }
 
         // rotate the token
         storedRefresh.isRevoked = true;
@@ -85,7 +106,11 @@ export const tryRefresh = async (
 
         const key = await getPrivateKey();
         // generate new access token
-        const newAccessToken = await new SignJWT({ id: user._id.toString(), role: user.role })
+        const newAccessToken = await new SignJWT({
+                id: user._id.toString(),
+                role: user.role,
+                username: user.username
+            })
             .setProtectedHeader({ alg: 'RS256' })
             .setIssuedAt()
             .setExpirationTime(config.jwt.accessExpiresIn)

@@ -72,7 +72,7 @@ class MusicServiceProxyController extends Controller
         $file = $request->file('file');
         $cover = $request->file('cover');
 
-        // isValid guard — иначе getMimeType() упадёт на пустом tmp_name
+        // isValid guard
         if ($file !== null && !$file->isValid()) {
             return response()->json([
                 'error'   => 'ValidationError',

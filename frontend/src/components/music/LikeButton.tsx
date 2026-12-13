@@ -63,8 +63,7 @@ export function LikeButton({
                     count: Math.max(0, s.count + (next ? 1 : -1)),
                 }));
             } catch (err: unknown) {
-                const payload = toApiError(err);
-                console.error('Like failed:', payload.message);
+                console.error('Like failed:', toApiError(err).message);
             }
         });
     };

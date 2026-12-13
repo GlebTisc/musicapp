@@ -24,8 +24,6 @@ export const extractUserFields = (user: User) => ({
     role: user.role,
 });
 
-const createTokens = (id: string, role: 'admin' | 'user') => createTokenPair(id, role);
-
 /**
  * Register function
  * 
@@ -35,7 +33,7 @@ const createTokens = (id: string, role: 'admin' | 'user') => createTokenPair(id,
 export const register = async (data: RegisterDTO): Promise<AuthResponse> => {
     await validateUserFields(data);
     const user = await UserModel.create(data);
-    const tokens = await createTokens(user._id.toString(), user.role);
+    const tokens = await createTokenPair(user._id.toString(), user.role, user.username);
     return { ...tokens, user: extractUserFields(user) };
 };
 
@@ -52,7 +50,7 @@ export const login = async (data: LoginDTO): Promise<AuthResponse> => {
         throw new ValidationFailedError('Incorrect email or password');
     }
 
-    const tokens = await createTokens(user._id.toString(), user.role);
+    const tokens = await createTokenPair(user._id.toString(), user.role, user.username);
     return { ...tokens, user: extractUserFields(user) };
 };
 

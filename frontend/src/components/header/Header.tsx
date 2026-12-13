@@ -10,7 +10,7 @@ import ProfileButton from "./ProfileButton";
 import { mainTheme } from "@/themes/theme";
 import { HomeFilled, Menu, SvgIconComponent } from "@mui/icons-material";
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 const sideMenuItems: SideMenuItem[] = [
     {
@@ -36,11 +36,13 @@ export default function Header({ children }: { children: React.ReactNode }) {
     const isDrawerOpen = isDesktop ? desktopOpen : mobileOpen;
 
     const toggleDrawer = () => {
-        if (!isDrawerClosing) {
-            isDesktop
-                ? setDesktopOpen(prev => !prev)
-                : setMobileOpen(prev => !prev);
-            setIsDrawerClosing(true);
+        if (isDesktop) {
+            if (!isDrawerClosing) {
+                setDesktopOpen(prev => !prev);
+                setIsDrawerClosing(true);
+            }
+        } else {
+            setMobileOpen(prev => !prev);
         }
     };
 
@@ -74,7 +76,9 @@ export default function Header({ children }: { children: React.ReactNode }) {
                         CloudMusic
                     </Typography>
                 </Box>
-                <SearchBar />
+                <Suspense fallback={<Box sx={{ width: { xs: '100%', md: '400px' } }} />}>
+                    <SearchBar />
+                </Suspense>
                 <ProfileButton />
             </Toolbar>
         </AppBar>
@@ -84,8 +88,12 @@ export default function Header({ children }: { children: React.ReactNode }) {
                 isDesktop={isDesktop}
                 isOpen={isDrawerOpen}
                 onClose={() => {
-                    setMobileOpen(false);
-                    setIsDrawerClosing(true);
+                    if (isDesktop) {
+                        setDesktopOpen(false);
+                        setIsDrawerClosing(true);
+                    } else {
+                        setMobileOpen(false);
+                    }
                 }}
                 onTransitionEnd={onTransitionEnd}
             >

@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y \
 # Apache mod_rewrite + headers + reqtimeout
 RUN a2enmod rewrite headers reqtimeout
 
-# ─── PHP upload limits (для gateway-proxy — те же, что у music-service) ─
+# PHP upload limits
 RUN { \
         echo "upload_max_filesize = 64M"; \
         echo "post_max_size = 80M"; \

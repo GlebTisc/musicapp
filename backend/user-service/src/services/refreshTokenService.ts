@@ -15,10 +15,14 @@ const generateFamily = () => crypto.randomBytes(20).toString('hex');
  * @param userId
  * @returns 
  */
-export const createTokenPair = async (userId: string, role: 'admin' | 'user') => {
+export const createTokenPair = async (userId: string, role: 'admin' | 'user', username: string) => {
     const key = await getPrivateKey();
     
-    const accessToken = await new SignJWT({ id: userId, role: role })
+    const accessToken = await new SignJWT({
+            id: userId,
+            role: role,
+            username: username
+        })
         .setProtectedHeader({ alg: 'RS256' })
         .setIssuedAt()
         .setExpirationTime(config.jwt.accessExpiresIn)
@@ -85,7 +89,11 @@ export const refreshAccessToken = async (oldRefreshToken: string) => {
 
     const key = await getPrivateKey();
     // create new JWT token
-    const accessToken = await new SignJWT({ id: user._id.toString(), role: user.role })
+    const accessToken = await new SignJWT({
+            id: user._id.toString(),
+            role: user.role,
+            username: user.username
+        })
         .setProtectedHeader({ alg: 'RS256' })
         .setIssuedAt()
         .setExpirationTime(config.jwt.accessExpiresIn)

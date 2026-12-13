@@ -2,6 +2,9 @@
 
 import { Box, Drawer } from '@mui/material';
 import { mainTheme } from '@/themes/theme';
+import { TransitionEvent } from 'react';
+
+const APP_BAR_HEIGHT = 48;
 
 interface HeaderDrawerProps {
     children: React.ReactNode;
@@ -26,10 +29,20 @@ export default function HeaderDrawer({
                 open={isOpen}
                 onClose={onClose}
                 ModalProps={{ keepMounted: true }}
-                sx={{
-                    '& .MuiDrawer-paper': {
-                        width: drawerWidth,
-                        boxSizing: 'border-box',
+                slotProps={{
+                    paper: {
+                        onTransitionEnd: (e: TransitionEvent) => {
+                            if (e.propertyName === 'transform') onTransitionEnd();
+                        },
+                        sx: {
+                            width: drawerWidth,
+                            boxSizing: 'border-box',
+                            top: `${APP_BAR_HEIGHT}px`,
+                            height: `calc(100% - ${APP_BAR_HEIGHT}px)`,
+                        },
+                    },
+                    backdrop: {
+                        sx: { top: `${APP_BAR_HEIGHT}px` },
                     },
                 }}
             >

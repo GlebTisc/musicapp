@@ -77,7 +77,7 @@ class MusicController extends Controller
         $userId = $request->attributes->get('user')['id'] ?? null;
 
         $music->guest_views_remaining = !$userId
-            ? $this->guestRemaining($request)
+            ? $this->getGuestRemaining($request)
             : null;
 
         if ($userId) {

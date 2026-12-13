@@ -2,7 +2,7 @@
 
 import { Box } from "@mui/material";
 import ButtonLink from "../ButtonLink";
-import Pagination from "../Pagination";
+import Pagination, { PaginationWrapper } from "../Pagination";
 import InputText from "../InputText";
 import { Search } from "@mui/icons-material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -51,7 +51,7 @@ export default function AdminToolbar({
         }}
     >
         <ButtonLink href={createHref} variant="outlined">Create</ButtonLink>
-        <Pagination page={page} count={totalPages} search={value} color="secondary" />
+        <PaginationWrapper page={page} count={totalPages} color="secondary" />
         <InputText
             name="search"
             value={value}

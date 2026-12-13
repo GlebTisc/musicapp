@@ -1,7 +1,7 @@
 import { Box, Typography } from '@mui/material';
 import MusicSlider from './MusicSlider';
 import MusicCard from './MusicCard';
-import { MusicDTO } from '@/schemas/music';
+import type { MusicDTO } from '@/schemas/music';
 
 export default function Section({ title, musicList }: { title: string; musicList: MusicDTO[] }) {
     if (musicList.length === 0) return null;
@@ -12,8 +12,8 @@ export default function Section({ title, musicList }: { title: string; musicList
                 {title}
             </Typography>
             <MusicSlider>
-                {musicList.map((item) => (
-                    <MusicCard key={item._id} music={item} />
+                {musicList.map((music) => (
+                    <MusicCard key={music._id} music={music} />
                 ))}
             </MusicSlider>
         </Box>
