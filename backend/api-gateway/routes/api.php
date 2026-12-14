@@ -3,6 +3,7 @@
 use App\Http\Controllers\Proxy\CategoryServiceProxyController;
 use App\Http\Controllers\Proxy\CommentServiceProxyController;
 use App\Http\Controllers\Proxy\MusicServiceProxyController;
+use App\Http\Controllers\Proxy\PlaylistServiceProxyController;
 use App\Http\Controllers\Proxy\UserServiceProxyController;
 use Illuminate\Support\Facades\Route;
 
@@ -76,4 +77,22 @@ Route::prefix('/music')->middleware('throttle:api')->group(function () {
         ->where('id', '[a-f0-9]{24}');
     Route::get('/by-category/{categoryId}', [MusicServiceProxyController::class, 'byCategory'])
         ->where('categoryId', '[a-f0-9]{24}');
+});
+
+Route::prefix('/playlist')->middleware('throttle:api')->group(function () {
+    Route::get('/', [PlaylistServiceProxyController::class, 'get']);
+    Route::post('/', [PlaylistServiceProxyController::class, 'create']);
+    Route::get('/liked', [PlaylistServiceProxyController::class, 'getLikedPlaylist']);
+    Route::get('/{id}', [PlaylistServiceProxyController::class, 'getOne'])
+        ->where('id', '[a-f0-9]{24}');
+    Route::patch('/{id}', [PlaylistServiceProxyController::class, 'update'])
+        ->where('id', '[a-f0-9]{24}');
+    Route::delete('/{id}', [PlaylistServiceProxyController::class, 'delete'])
+        ->where('id', '[a-f0-9]{24}');
+    Route::post('/{id}/tracks', [PlaylistServiceProxyController::class, 'addTrack'])
+        ->where('id', '[a-f0-9]{24}');
+    Route::post('/{id}/tracks/{musicId}', [PlaylistServiceProxyController::class, 'removeTrack'])
+        ->where(['id' => '[a-f0-9]{24}', 'musicId' => '[a-f0-9]{24}']);
+    Route::patch('/{id}/reorder', [PlaylistServiceProxyController::class, 'reorder'])
+        ->where('id', '[a-f0-9]{24}');
 });

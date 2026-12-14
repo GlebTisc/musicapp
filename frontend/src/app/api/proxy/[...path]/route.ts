@@ -1,5 +1,7 @@
+import { toApiError } from '@/lib/apiError';
 import { checkCsrf } from '@/lib/csrf';
 import { BACKEND_URL, SKIP_REFRESH_PATHS, tryRefreshToken } from '@/lib/jwt';
+import { showErrorToast } from '@/lib/toast';
 import { NextRequest, NextResponse } from 'next/server';
 
 function pathMatches(apiPath: string, prefix: string): boolean {
@@ -70,8 +72,8 @@ async function handleProxy(
     let backendResponse: Response;
     try {
         backendResponse = await fetch(url, { method, headers, body });
-    } catch (error) {
-        console.error('Backend request failed:', error);
+    } catch (error: unknown) {
+        showErrorToast(`Backend request failed: ${toApiError(error).message}`);
         return NextResponse.json({ error: 'Backend service unavailable' }, { status: 503 });
     }
 

@@ -1,8 +1,21 @@
 import dotenv from 'dotenv';
+import ms, { type StringValue } from 'ms';
 
 dotenv.config();
 
-const DEFAULT_REFRESH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days in ms
+const jwtAccessExpiresIn = process.env.JWT_ACCESS_EXPIRE || '15m';
+const jwtRefreshExpiresIn = process.env.JWT_REFRESH_EXPIRE || '7d';
+
+const jwtAccessMaxAgeMs = ms(jwtAccessExpiresIn as StringValue);
+const jwtRefreshMaxAgeMs = ms(jwtRefreshExpiresIn as StringValue);
+
+if (Number.isNaN(jwtAccessMaxAgeMs)) {
+    throw new Error(`Invalid JWT_ACCESS_EXPIRE: "${process.env.JWT_ACCESS_EXPIRE}"`);
+}
+
+if (Number.isNaN(jwtRefreshMaxAgeMs)) {
+    throw new Error(`Invalid JWT_REFRESH_EXPIRE: "${process.env.JWT_REFRESH_EXPIRE}"`);
+}
 
 export default {
     port: parseInt(process.env.PORT || '3000'),
@@ -14,8 +27,8 @@ export default {
 
     // JWT token expiration configuration
     jwt: {
-        accessExpiresIn: (process.env.JWT_ACCESS_EXPIRE || '2d'),
-        refreshExpiresIn: (process.env.JWT_REFRESH_EXPIRE || '14d')
+        accessExpiresIn: jwtAccessExpiresIn,
+        refreshExpiresIn: jwtRefreshExpiresIn
     },
 
     // CORS
@@ -25,9 +38,9 @@ export default {
 
     // cookies configuration
     cookies: {
-        accessMaxAge: 24 * 60 * 60 * 1000, // 1 day in ms
-        refreshMaxAge: DEFAULT_REFRESH_MAX_AGE_MS,
-        // refresh token time to live (refresh token age + 3 days), after its expitation it will be removed from db
-        refreshTokenTTL: DEFAULT_REFRESH_MAX_AGE_MS + 3 * 24 * 60 * 60 * 1000
+        accessMaxAge: jwtAccessMaxAgeMs + 30 * 1000, // 5 min 30 sec
+        refreshMaxAge: jwtRefreshMaxAgeMs,
+        // refresh token time to live (refresh token age + 1 day), after its expitation it will be removed from db
+        refreshTokenTTL: jwtRefreshMaxAgeMs + ms('1d')
     }
 }

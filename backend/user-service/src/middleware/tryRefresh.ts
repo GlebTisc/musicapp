@@ -1,16 +1,16 @@
 import crypto from 'crypto';
-import { type Request, type Response, type NextFunction, response } from 'express';
+import { type Request, type Response, type NextFunction } from 'express';
 import RefreshToken from '../models/RefreshToken';
 import User from '../models/User';
-import config from '../config';
-import { setAccessTokenCookie, setRefreshTokenCookie } from '../utils/cookies';
+import { setAccessTokenCookie, setRefreshTokenCookie, signToken } from '../utils/cookies';
 import { getPrivateKey, getPublicKey } from 'src/utils/keys';
-import { jwtVerify, SignJWT } from 'jose';
+import { jwtVerify } from 'jose';
 import { isJwtExpiredError } from 'src/utils/typeguards';
+import { UserResponse } from 'src/services/authService';
 
 const GRACE_MS = 10_000;
 
-function clearCookies (request: Request, response: Response): void {
+function clearCookies(request: Request, response: Response): void {
     response.clearCookie('accessToken');
     response.clearCookie('refreshToken');
     delete request.cookies.accessToken;
@@ -46,7 +46,7 @@ export const tryRefresh = async (
     if (!refreshToken) return next();
 
     try {
-        const storedRefresh = await RefreshToken.findOne({token: refreshToken});
+        const storedRefresh = await RefreshToken.findOne({ token: refreshToken });
 
         if (!storedRefresh) {
             clearCookies(req, res);
@@ -58,15 +58,32 @@ export const tryRefresh = async (
             const revokedAt = storedRefresh.revokedAt?.getTime?.() ?? 0;
             const isRace = revokedAt > 0 && Date.now() - revokedAt < GRACE_MS;
 
-            if (!isRace) {
-                // revoke the token's family
-                await RefreshToken.updateMany(
-                    { family: storedRefresh.family },
-                    { $set: {isRevoked: true} }
-                );
+            if (isRace) {
+                // search for the fresh refresh token
+                const fresh = await RefreshToken.findOne({
+                    family: storedRefresh.family,
+                    isRevoked: false,
+                    sessionExpiresAt: { $gt: new Date() },
+                });
+
+                if (fresh) {
+                    const user: UserResponse | null = await User.findById(fresh.userId);
+
+                    if (user) {
+                        const newAccess = await signToken(user, await getPrivateKey());
+
+                        setAccessTokenCookie(res, newAccess);
+                        setRefreshTokenCookie(res, fresh.token);
+                        req.cookies.accessToken = newAccess;
+                        return next();
+                    }
+                }
             }
 
-            // clear cookies
+            await RefreshToken.updateMany(
+                { family: storedRefresh.family },
+                { $set: { isRevoked: true } },
+            );
             clearCookies(req, res);
             return next();
         }
@@ -75,13 +92,13 @@ export const tryRefresh = async (
         if (storedRefresh.sessionExpiresAt < new Date()) {
             await RefreshToken.updateMany(
                 { family: storedRefresh.family },
-                { $set: {isRevoked: true} }
+                { $set: { isRevoked: true } }
             );
             clearCookies(req, res);
             return next();
         }
 
-        const user = await User.findById(storedRefresh.userId);
+        const user: UserResponse | null = await User.findById(storedRefresh.userId);
         if (!user) {
             clearCookies(req, res);
             return next();
@@ -89,6 +106,7 @@ export const tryRefresh = async (
 
         // rotate the token
         storedRefresh.isRevoked = true;
+        storedRefresh.revokedAt = new Date();
         await storedRefresh.save();
 
         const newRefreshToken = crypto.randomBytes(40).toString('hex');
@@ -106,16 +124,7 @@ export const tryRefresh = async (
 
         const key = await getPrivateKey();
         // generate new access token
-        const newAccessToken = await new SignJWT({
-                id: user._id.toString(),
-                role: user.role,
-                username: user.username
-            })
-            .setProtectedHeader({ alg: 'RS256' })
-            .setIssuedAt()
-            .setExpirationTime(config.jwt.accessExpiresIn)
-            .sign(key)
-        ;
+        const newAccessToken = await signToken(user, key);
 
         // update cookie for the access token
         setAccessTokenCookie(res, newAccessToken);

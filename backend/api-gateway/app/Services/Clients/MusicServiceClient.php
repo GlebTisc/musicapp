@@ -303,4 +303,94 @@ class MusicServiceClient extends BaseClient
         return $this->withCookies($this->jsonClient(), $cookies)
             ->delete('/music/' . rawurlencode($musicId) . '/comments/' . rawurlencode($commentId));
     }
+
+
+    /**
+     * Get list of playlists
+     */
+    public function getPlaylists(array $cookies): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->get('/playlist');
+    }
+
+
+    /**
+     * Create a playlist
+     */
+    public function createPlaylist(array $cookies, array $fields): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->post('/playlist', $fields);
+    }
+
+
+    /**
+     * Get a playlist info
+     */
+    public function getPlaylist(array $cookies, string $playlistId): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->get('/playlist/' . rawurlencode($playlistId));
+    }
+
+
+    /**
+     * Update the playlist
+     */
+    public function updatePlaylist(array $cookies, string $playlistId, array $fields): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->patch('/playlist/' . rawurlencode($playlistId), $fields);
+    }
+
+
+    /**
+     * Delete the playlist
+     */
+    public function deletePlaylist(array $cookies, string $playlistId): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->delete('/playlist/' . rawurlencode($playlistId));
+    }
+
+
+    /**
+     * Add music track to the playlist
+     */
+    public function addTrackToPlaylist(array $cookies, string $playlistId, array $fields): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->post('/playlist/' . rawurlencode($playlistId) . '/tracks', $fields);
+    }
+
+
+    /**
+     * Delete the music track from the playlist
+     */
+    public function removeTrackFromPlaylist(array $cookies, string $playlistId, string $musicId): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->delete('/playlist/' . rawurlencode($playlistId) . '/tracks/' . rawurlencode($musicId));
+    }
+
+
+    /**
+     * Restore tracks order in the playlist
+     */
+    public function reorderPlaylistTracks(array $cookies, string $playlistId, array $fields): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->patch('/playlist/' . rawurlencode($playlistId) . '/reorder', $fields);
+    }
+
+
+    /**
+     * Get user's liked playlist
+     */
+    public function getLikedPlaylist(array $cookies): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->get('/playlist/liked');
+    }
 }

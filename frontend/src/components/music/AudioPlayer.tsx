@@ -6,6 +6,7 @@ import { Box, Button, Typography } from '@mui/material';
 import { Visibility, Login as LoginIcon } from '@mui/icons-material';
 import { api } from '@/lib/api';
 import { toApiError } from '@/lib/apiError';
+import { showErrorToast } from '@/lib/toast';
 
 type Props = {
     musicId: string;
@@ -34,7 +35,7 @@ export function AudioPlayer({
             setViews(data.views_count);
             setRemaining(data.guest_views_remaining);
         } catch (err: unknown) {
-            console.error('View failed:', toApiError(err).message);
+            showErrorToast(`View failed: ${toApiError(err).message}`)
         }
     };
 

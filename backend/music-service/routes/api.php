@@ -3,6 +3,8 @@
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\MusicController;
+use App\Http\Controllers\PlaylistController;
+use App\Models\Playlist;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/category',        [CategoryController::class, 'index']);
@@ -39,6 +41,25 @@ Route::middleware('jwt')->group(function () {
         ->where('id', '[a-f0-9]{24}');
     Route::patch('/music/{id}/comments/{commentId}', [CommentController::class, 'update'])
         ->where(['id' => '[a-f0-9]{24}', 'commentId' => '[a-f0-9]{24}']);
+
+    // playlist functionality
+    Route::prefix('/playlist')->group(function () {
+        Route::get('/',               [PlaylistController::class, 'index']);
+        Route::post('/',              [PlaylistController::class, 'store']);
+        Route::get('/liked',          [PlaylistController::class, 'liked']);
+        Route::get('/{id}',           [PlaylistController::class, 'show'])
+            ->where('id', '[a-f0-9]{24}');
+        Route::patch('/{id}',         [PlaylistController::class, 'update'])
+            ->where('id', '[a-f0-9]{24}');
+        Route::delete('/{id}',        [PlaylistController::class, 'destroy'])
+            ->where('id', '[a-f0-9]{24}');
+        Route::post('/{id}/tracks',   [PlaylistController::class, 'addTrack'])
+            ->where('id', '[a-f0-9]{24}');
+        Route::delete('/{id}/tracks/{musicId}', [PlaylistController::class, 'removeTrack'])
+            ->where(['id' => '[a-f0-9]{24}', 'musicId' => '[a-f0-9]{24}']);
+        Route::patch('/{id}/reorder', [PlaylistController::class, 'reorder'])
+            ->where('id', '[a-f0-9]{24}');
+    });
 });
 
 // admin routes
