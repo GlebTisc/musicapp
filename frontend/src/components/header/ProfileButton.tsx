@@ -120,6 +120,14 @@ export default function ProfileButton() {
                                                         </Typography>
                                                     </MenuItem>
                                                 }
+                                                <MenuItem component={Link} href="/playlists" onClick={handleClose}>
+                                                    <ListItemIcon>
+                                                        <Checklist />
+                                                    </ListItemIcon>
+                                                    <Typography>
+                                                        Playlists
+                                                    </Typography>
+                                                </MenuItem>
                                                 <Divider />
                                                 <MenuItem onClick={handleLogout}>
                                                     <ListItemIcon>

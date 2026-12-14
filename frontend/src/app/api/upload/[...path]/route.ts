@@ -1,5 +1,7 @@
+import { toApiError } from '@/lib/apiError';
 import { checkCsrf } from '@/lib/csrf';
 import { BACKEND_URL, buildCookieHeader, tryRefreshToken, verifyToken } from '@/lib/jwt';
+import { showErrorToast } from '@/lib/toast';
 import { NextRequest, NextResponse } from 'next/server';
 
 /**
@@ -99,8 +101,8 @@ async function handleUpload(
             body: bodyBuffer,
             cache: 'no-store',
         });
-    } catch (error) {
-        console.error('Upload request failed:', error);
+    } catch (error: unknown) {
+        showErrorToast(`Upload request failed: ${toApiError(error).message}`)
         return NextResponse.json(
             { error: 'NetworkError', message: 'Backend service unavailable', status: 503 },
             { status: 503 },
@@ -131,7 +133,7 @@ async function handleUpload(
                     }
                     return response;
                 } catch (error) {
-                    console.error('Upload retry failed:', error);
+                    showErrorToast(`Upload retry failed: ${toApiError(error).message}`);
                     return NextResponse.json(
                         { error: 'NetworkError', message: 'Backend service unavailable', status: 503 },
                         { status: 503 },

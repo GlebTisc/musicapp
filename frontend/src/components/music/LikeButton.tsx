@@ -6,6 +6,7 @@ import { Box, IconButton, Typography } from '@mui/material';
 import { Favorite, FavoriteBorder } from '@mui/icons-material';
 import { api } from '@/lib/api';
 import { toApiError } from '@/lib/apiError';
+import { showErrorToast } from '@/lib/toast';
 
 type Props = {
     musicId: string;
@@ -63,7 +64,7 @@ export function LikeButton({
                     count: Math.max(0, s.count + (next ? 1 : -1)),
                 }));
             } catch (err: unknown) {
-                console.error('Like failed:', toApiError(err).message);
+                showErrorToast(`Like failed: ${toApiError(err).message}`)
             }
         });
     };
