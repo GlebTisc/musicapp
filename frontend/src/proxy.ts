@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { tryRefreshToken, verifyToken } from './lib/jwt';
 
-const protectedPaths = ['/profile'];
+const protectedPaths = ['/profile', '/playlist'];
 const adminPaths = ['/admin'];
 const authPaths = ['/login', '/register'];
 
@@ -24,12 +24,12 @@ export async function proxy(request: NextRequest) {
     const token = request.cookies.get('accessToken')?.value;
     const payload = token ? await verifyToken(token) : null;
 
-    // if access token expired, but refresh token is ok - try to refresh
-    if (!payload && needsAuth) {
+    // refresh token for all pages (except auth pages)
+    if (!payload && !isAuth) {
         const refreshResult = await tryRefreshToken(request);
 
         if (refreshResult) {
-            // retry the request with new cookies
+            // Редирект на тот же URL с новыми cookies → SSR с валидным AT
             const response = NextResponse.redirect(request.url);
             for (const c of refreshResult.setCookies) {
                 response.headers.append('Set-Cookie', c);

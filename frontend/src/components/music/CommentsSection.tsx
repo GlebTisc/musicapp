@@ -9,7 +9,6 @@ import { CommentListSchema } from '@/schemas/crud';
 import { CommentDTO } from '@/schemas/comment';
 import { toApiError } from '@/lib/apiError';
 import { useAuth } from '@/hooks/auth';
-import { useRouter } from 'next/navigation';
 
 type Props = {
     musicId: string;
@@ -17,23 +16,14 @@ type Props = {
 };
 
 export function CommentsSection({ musicId, initialAuthenticated }: Props) {
-    const router = useRouter();
     const [comments, setComments] = useState<CommentDTO[]>([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const auth = useAuth();
-    const isAuthenticated = auth.isLoading ? initialAuthenticated : auth.isAuthenticated;
-    const wasAuth = useRef(isAuthenticated);
 
-    // refresh the tree if tokens expired
-    useEffect(() => {
-        if (!auth.isLoading && isAuthenticated && !wasAuth.current) {
-            router.refresh();
-        }
-        wasAuth.current = isAuthenticated;
-    }, [isAuthenticated, auth.isLoading, router]);
+    const auth = useAuth();
+    const isAuthenticated = auth.isLoading ? initialAuthenticated : auth.isAuthenticated
 
     const load = async (pageNum: number) => {
         setLoading(true);
@@ -85,7 +75,7 @@ export function CommentsSection({ musicId, initialAuthenticated }: Props) {
                 <Alert severity="info" sx={{ mb: 2 }}>
                     <Typography variant="body2">
                         Sign in to post a comment.&nbsp;
-                        <a href={'/login'}>Sign in</a>
+                        <a href='/login'>Sign in</a>
                     </Typography>
                 </Alert>
             )}

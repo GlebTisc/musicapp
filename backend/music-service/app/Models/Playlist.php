@@ -9,7 +9,6 @@ use MongoDB\Laravel\Eloquent\Model;
 class Playlist extends Model
 {
     protected $casts = [
-        'tracks'     => 'array',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

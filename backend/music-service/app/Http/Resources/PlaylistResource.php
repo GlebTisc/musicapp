@@ -27,7 +27,7 @@ class PlaylistResource extends JsonResource
 
             'tracks' => $this->when(
                 $request->attributes->has('include_tracks'),
-                fn() => $this->serializeTracks($request),
+                fn() => $this->serializeTracks(),
             ),
         ];
     }
@@ -36,7 +36,7 @@ class PlaylistResource extends JsonResource
     /**
      * Return the music list
      */
-    private function serializeTracks(Request $request): array
+    private function serializeTracks(): array
     {
         $tracks = collect($this->tracks ?? [])->sortBy('position')->values();
         $musicIds = $tracks->pluck('music_id')->unique()->toArray();

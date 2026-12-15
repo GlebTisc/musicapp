@@ -1,33 +1,49 @@
-import { notistackRef } from "@/lib/toast";
-import { Alert } from "@mui/material";
-import { SnackbarProvider, VariantType } from "notistack";
-import React from "react";
+'use client';
 
-interface CustomSnackbarProps {
-    id: string;
-    message: React.ReactNode;
-    variant: VariantType;
-    onClose?: () => void;
-    className?: string;
-}
+import { forwardRef } from 'react';
+import { SnackbarProvider, type CustomContentProps } from 'notistack';
+import { Alert, type AlertColor } from '@mui/material';
+import { notistackRef } from '@/lib/toast';
 
-// error toast
-function ErrorAlert({ message, onClose }: CustomSnackbarProps) {
-    return (
-        <Alert severity="error" variant="filled" onClose={onClose} sx={{ minWidth: "300px", whiteSpace: 'pre-line' }}>
-            {message}
-        </Alert>
-    );
-}
+const CustomAlert = forwardRef<HTMLDivElement, CustomContentProps>(
+    function CustomAlert(
+        {
+            id,
+            message,
+            variant,
+            action,
+            style,
+            // notistack-specific props - do not attach to the component
+            anchorOrigin,
+            autoHideDuration,
+            hideIconVariant,
+            iconVariant,
+            persist,
+            ...props
+        },
+        ref,
+    ) {
+        const actionNode = typeof action === 'function' ? action(id) : action;
 
-// success toast
-function SuccessAlert({ message, onClose }: CustomSnackbarProps) {
-    return (
-        <Alert severity="success" variant="filled" onClose={onClose} sx={{ whiteSpace: 'pre-line', minWidth: 320 }}>
-            {message}
-        </Alert>
-    );
-}
+        return (
+            <Alert
+                ref={ref}
+                severity={variant as AlertColor}
+                variant="filled"
+                action={actionNode}
+                style={style}
+                {...props}
+                sx={{
+                    whiteSpace: 'pre-line',
+                    minWidth: 320,
+                    boxShadow: 3,
+                }}
+            >
+                {message}
+            </Alert>
+        );
+    }
+);
 
 export default function ToastProvider({ children }: { children: React.ReactNode }) {
     return (
@@ -37,8 +53,11 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
             autoHideDuration={5000}
             anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
             Components={{
-                error: ErrorAlert,
-                success: SuccessAlert,
+                error: CustomAlert,
+                success: CustomAlert,
+                info: CustomAlert,
+                warning: CustomAlert,
+                default: CustomAlert,
             }}
         >
             {children}

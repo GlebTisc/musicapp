@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     IconButton, Menu, MenuItem, ListItemText, Divider, CircularProgress,
 } from '@mui/material';
@@ -15,12 +15,16 @@ import ButtonOutline from '../ButtonOutline';
 
 export function AddToPlaylistButton({ musicId, variant }: { musicId: string, variant?: "icon" | "button" }) {
     const { isAuthenticated } = useAuth();
+    const [mounted, setMounted] = useState(false);
     const [anchor, setAnchor] = useState<null | HTMLElement>(null);
     const [playlists, setPlaylists] = useState<PlaylistDTO[]>([]);
     const [loading, setLoading] = useState(false);
     const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
-    if (!isAuthenticated) return null;
+    useEffect(() => { setMounted(true); }, []);
+
+    // mounted guard
+    if (!mounted || !isAuthenticated) return null;
 
     const open = async (e: React.MouseEvent<HTMLElement>) => {
         e.preventDefault();
