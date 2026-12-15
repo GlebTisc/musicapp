@@ -46,7 +46,7 @@ export function AudioPlayer({
     };
 
     const handleEnded = () => {
-        // user listened to the song => new view
+        // user listened to the song
         countedRef.current = false;
     };
 
