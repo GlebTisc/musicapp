@@ -37,9 +37,7 @@ export interface RegisterCredentials extends LoginCredentials { email: string; }
 
 export interface AuthResponse {
     status: "success";
-    data: {
-        user: User
-    };
+    data: User;
 }
 
 export interface ApiErrorDetail {

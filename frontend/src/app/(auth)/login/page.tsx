@@ -24,7 +24,7 @@ export default function LoginPage() {
     const dispatch = useAppDispatch();
     const [formData, setFormData] = useState<{ username: string, password: string }>({ username: '', password: '' });
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-    const { user, isAuthenticated, isLoading } = useAuth();
+    const { user, isLoading } = useAuth();
     const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
     const isDisabled = isSubmitting || (isLoading && user === undefined);
@@ -81,7 +81,7 @@ export default function LoginPage() {
         // try log in
         try {
             await dispatch(loginUser(formData)).unwrap();
-            router.push('/');
+            router.replace('/');
         } catch (error: unknown) {
             setFieldErrors(
                 isApiErrorPayload(error)

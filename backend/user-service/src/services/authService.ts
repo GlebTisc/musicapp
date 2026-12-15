@@ -17,7 +17,7 @@ export interface AuthResponse {
     user: UserResponse;
 }
 
-export const extractUserFields = (user: User) => ({
+export const extractUserFields = (user: User | UserResponse) => ({
     _id: user._id.toString(),
     email: user.email,
     username: user.username,

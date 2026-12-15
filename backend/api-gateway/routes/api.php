@@ -93,6 +93,4 @@ Route::prefix('/playlist')->middleware('throttle:api')->group(function () {
         ->where('id', '[a-f0-9]{24}');
     Route::post('/{id}/tracks/{musicId}', [PlaylistServiceProxyController::class, 'removeTrack'])
         ->where(['id' => '[a-f0-9]{24}', 'musicId' => '[a-f0-9]{24}']);
-    Route::patch('/{id}/reorder', [PlaylistServiceProxyController::class, 'reorder'])
-        ->where('id', '[a-f0-9]{24}');
 });

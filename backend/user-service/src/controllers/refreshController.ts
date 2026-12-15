@@ -13,13 +13,11 @@ export const refresh = catchAsync(async (req: Request, res: Response) => {
     }
 
     // refresh tokens
-    const { accessToken, refreshToken } = await refreshTokenService.refreshAccessToken(
-        oldRefreshToken
-    );
+    const { accessToken, refreshToken, user } = await refreshTokenService.refreshAccessToken(oldRefreshToken);
 
     // set cookies for tokens
     setAccessTokenCookie(res, accessToken);
     setRefreshTokenCookie(res, refreshToken);
 
-    res.status(200).json({ status: 'success', data: { refreshed: true } });
+    res.status(200).json({ status: 'success', data: user });
 });

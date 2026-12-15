@@ -1,5 +1,7 @@
+'use client';
+
 import { useAuth } from "@/hooks/auth";
-import { AccountCircle, Checklist, Logout } from "@mui/icons-material";
+import { AccountCircle, Checklist, List, Logout } from "@mui/icons-material";
 import { Button, ClickAwayListener, Divider, Grow, ListItemIcon, MenuItem, MenuList, Paper, Popper, Stack, Typography } from "@mui/material";
 import ButtonOutline from "../ButtonOutline";
 import Link from "next/link";
@@ -122,7 +124,7 @@ export default function ProfileButton() {
                                                 }
                                                 <MenuItem component={Link} href="/playlists" onClick={handleClose}>
                                                     <ListItemIcon>
-                                                        <Checklist />
+                                                        <List />
                                                     </ListItemIcon>
                                                     <Typography>
                                                         Playlists

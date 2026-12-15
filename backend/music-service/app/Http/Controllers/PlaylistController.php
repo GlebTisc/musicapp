@@ -157,32 +157,6 @@ class PlaylistController extends Controller
 
 
     /**
-     * Fill the gaps between tracks in playlist
-     */
-    public function reorder(Request $request, string $id): JsonResponse
-    {
-        $userId = $request->attributes->get('user')['id'];
-        $data = $request->validate([
-            'music_ids'   => ['required', 'array'],
-            'music_ids.*' => ['string', 'regex:/^[a-f0-9]{24}$/'],
-        ]);
-
-        $playlist = Playlist::where('_id', $id)->where('user_id', $userId)->firstOrFail();
-        $byId = collect($playlist->tracks ?? [])->keyBy('music_id');
-
-        $reordered = collect($data['music_ids'])
-            ->map(fn($mid, $i) => $byId->has($mid) ? [...$byId[$mid], 'position' => $i] : null)
-            ->filter()
-            ->values()
-            ->all();
-
-        Playlist::where('_id', $id)->update(['tracks' => $reordered, 'updated_at' => now()]);
-
-        return response()->json(['status' => 'success']);
-    }
-
-
-    /**
      * Virtual like playlist
      */
     public function liked(Request $request): JsonResponse

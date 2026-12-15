@@ -2,10 +2,8 @@
 
 import Image from 'next/image';
 import { Box, IconButton, Typography } from '@mui/material';
-import {
-    ArrowDownward, ArrowUpward, Delete, Pause, PlayArrow,
-} from '@mui/icons-material';
-import { PlaylistTrackDTO } from '@/schemas/playlist';
+import { Delete, Pause, PlayArrow } from '@mui/icons-material';
+import { type PlaylistTrackDTO } from '@/schemas/playlist';
 
 type Props = {
     track: PlaylistTrackDTO;
@@ -14,14 +12,10 @@ type Props = {
     isPlaying?: boolean;
     onPlay?: () => void;
     onRemove?: () => void;
-    onMoveUp?: () => void;
-    onMoveDown?: () => void;
     disabled?: boolean;
 };
 
-export function PlaylistTrackRow({
-    track, index, isCurrent, isPlaying, onPlay, onRemove, onMoveUp, onMoveDown, disabled,
-}: Props) {
+export function PlaylistTrackRow({ track, index, isCurrent, isPlaying, onPlay, onRemove, disabled, }: Props) {
     return (
         <Box
             sx={{
@@ -55,16 +49,6 @@ export function PlaylistTrackRow({
                 <Typography variant="body2" noWrap>{track.music.title}</Typography>
                 <Typography variant="caption" color="text.secondary" noWrap>{track.music.artist}</Typography>
             </Box>
-            {onMoveUp && (
-                <IconButton size="small" onClick={onMoveUp} disabled={disabled || index === 0} aria-label="Move up">
-                    <ArrowUpward fontSize="small" />
-                </IconButton>
-            )}
-            {onMoveDown && (
-                <IconButton size="small" onClick={onMoveDown} disabled={disabled} aria-label="Move down">
-                    <ArrowDownward fontSize="small" />
-                </IconButton>
-            )}
             {onRemove && (
                 <IconButton size="small" onClick={onRemove} disabled={disabled} color="error" aria-label="Remove">
                     <Delete fontSize="small" />

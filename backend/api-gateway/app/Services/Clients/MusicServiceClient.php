@@ -376,16 +376,6 @@ class MusicServiceClient extends BaseClient
 
 
     /**
-     * Restore tracks order in the playlist
-     */
-    public function reorderPlaylistTracks(array $cookies, string $playlistId, array $fields): Response
-    {
-        return $this->withCookies($this->jsonClient(), $cookies)
-            ->patch('/playlist/' . rawurlencode($playlistId) . '/reorder', $fields);
-    }
-
-
-    /**
      * Get user's liked playlist
      */
     public function getLikedPlaylist(array $cookies): Response

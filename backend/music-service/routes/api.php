@@ -57,8 +57,6 @@ Route::middleware('jwt')->group(function () {
             ->where('id', '[a-f0-9]{24}');
         Route::delete('/{id}/tracks/{musicId}', [PlaylistController::class, 'removeTrack'])
             ->where(['id' => '[a-f0-9]{24}', 'musicId' => '[a-f0-9]{24}']);
-        Route::patch('/{id}/reorder', [PlaylistController::class, 'reorder'])
-            ->where('id', '[a-f0-9]{24}');
     });
 });
 

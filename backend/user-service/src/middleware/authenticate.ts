@@ -1,6 +1,6 @@
 import type { Response, NextFunction } from 'express';
 import { catchAsync } from '../utils/catchAsync';
-import { isTokenPayload } from "../utils/typeguards";
+import { isJoseError, isJwtExpiredError, isTokenPayload } from "../utils/typeguards";
 import { jwtVerify } from 'jose';
 import { getPublicKey } from 'src/utils/keys';
 import User from '../models/User';
@@ -15,12 +15,27 @@ export const authenticate = catchAsync(
             throw new AuthenticationError('You are not logged in!');
         }
 
-        const key = await getPublicKey();
-        const { payload } = await jwtVerify(accessToken, key, { algorithms: ['RS256'] });
+        let payload;
+
+        try {
+            const key = await getPublicKey();
+            let result = await jwtVerify(accessToken, key, { algorithms: ['RS256'] });
+            payload = result.payload;
+        } catch (error: unknown) {
+            if (isJwtExpiredError(error)) {
+                throw new TokenExpiredError('Access token expired');
+            }
+
+            if (isJoseError(error)) {
+                throw new AuthenticationError('Invalid token');
+            }
+
+            throw error;
+        }
 
         // check the type of decoded tocken
         if (!isTokenPayload(payload)) {
-            throw new TokenExpiredError('Invalid token payload');
+            throw new AuthenticationError('Invalid token payload');
         }
 
         const currentUser = await User.findById(payload.id);

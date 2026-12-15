@@ -6,6 +6,7 @@ import { LikeButton } from '@/components/music/LikeButton';
 import { CommentsSection } from '@/components/music/CommentsSection';
 import Image from 'next/image';
 import { MusicItemApiResponse } from '@/schemas/crud';
+import { AddToPlaylistButton } from '@/components/playlist/AddToPlaylistButton';
 
 export default async function MusicPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -58,6 +59,7 @@ export default async function MusicPage({ params }: { params: Promise<{ id: stri
                             initialCount={music.likes_count}
                             isAuthenticated={isAuthenticated}
                         />
+                        <AddToPlaylistButton musicId={music._id} variant="button" />
                     </Box>
                 </Box>
             </Box>
@@ -74,7 +76,7 @@ export default async function MusicPage({ params }: { params: Promise<{ id: stri
             {/* Comments */}
             <CommentsSection
                 musicId={music._id}
-                isAuthenticated={isAuthenticated}
+                initialAuthenticated={isAuthenticated}
             />
         </Box>
     );

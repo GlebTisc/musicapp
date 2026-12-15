@@ -1,7 +1,6 @@
 import { NextRequest } from "next/server";
 import { jwtVerify, importSPKI, JWTPayload } from 'jose';
 import { showErrorToast } from "./toast";
-import { object } from "zod";
 import { toApiError } from "./apiError";
 
 export const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8000';

@@ -87,34 +87,6 @@ export function PlaylistDetail({ playlist: initial }: { playlist: PlaylistDTO })
         }
     };
 
-    const reorder = async (direction: 'up' | 'down', index: number) => {
-        const newTracks = [...tracks];
-        const swapIndex = direction === 'up' ? index - 1 : index + 1;
-        if (swapIndex < 0 || swapIndex >= newTracks.length) return;
-
-        [newTracks[index], newTracks[swapIndex]] = [newTracks[swapIndex], newTracks[index]];
-        const newOrder = newTracks.map((t) => t.music_id);
-        setPending(true);
-
-        try {
-            await api.patch(`/api/playlist/${playlist._id}/reorder`, { music_ids: newOrder });
-
-            const currentMusicId = tracks[currentIndex]?.music_id;
-            const newIndex = newTracks.findIndex((t) => t.music_id === currentMusicId);
-
-            setPlaylist(p => ({
-                ...p,
-                tracks: newTracks.map((t, i) => ({ ...t, position: i })),
-            }));
-
-            if (newIndex >= 0) setCurrentIndex(newIndex);
-        } catch (err: unknown) {
-            showErrorToast(toApiError(err).message);
-        } finally {
-            setPending(false);
-        }
-    };
-
     return (
         <Box sx={{ p: { xs: 2, md: 3 }, width: '100%', maxWidth: 900, mx: 'auto' }}>
             {/* Header */}
@@ -194,8 +166,6 @@ export function PlaylistDetail({ playlist: initial }: { playlist: PlaylistDTO })
                             isPlaying={isPlaying && index === currentIndex}
                             onPlay={() => { setCurrentIndex(index); setIsPlaying(true); }}
                             onRemove={editMode ? () => removeTrack(track.music_id) : undefined}
-                            onMoveUp={editMode ? () => reorder('up', index) : undefined}
-                            onMoveDown={editMode ? () => reorder('down', index) : undefined}
                             disabled={pending}
                         />
                     ))}

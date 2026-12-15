@@ -19,10 +19,22 @@ const OPACITY_TRANSITION = mainTheme.transitions.create('opacity', {
 
 export default function MusicCard({ music }: { music: MusicDTO }) {
     return (
-        <Box sx={{ width: CARD_WIDTH, position: 'relative' }}>
+        <Box sx={{
+            width: CARD_WIDTH,
+            flex: `0 0 ${CARD_WIDTH}`,
+            minWidth: 0,
+            maxWidth: CARD_WIDTH,
+            position: 'relative'
+        }}>
             <Link
                 href={`/music/${music._id}` as Route}
-                style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}
+                style={{
+                    display: 'block',
+                    textDecoration: 'none',
+                    color: 'inherit',
+                    minWidth: 0,
+                    width: "100%"
+                }}
             >
                 <Box
                     sx={{

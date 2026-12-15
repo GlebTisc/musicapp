@@ -94,19 +94,6 @@ class PlaylistServiceProxyController extends Controller
 
 
     /**
-     * PATCH /playlist/{id}/reorder
-     */
-    public function reorder(Request $request, string $id): JsonResponse
-    {
-        return $this->proxyResponse($this->client->reorderPlaylistTracks(
-            $request->cookies->all(),
-            $id,
-            $request->only(['music_ids'])
-        ));
-    }
-
-
-    /**
      * GET /playlist/liked
      */
     public function getLikedPlaylist(Request $request): JsonResponse

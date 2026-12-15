@@ -14,6 +14,12 @@ export type JwtExpiredError = {
     message: string;
 };
 
+export function isJoseError(error: unknown): error is { code: string; name: string; message: string } {
+    if (typeof error !== 'object' || error === null) return false;
+    const e = error as Record<string, unknown>;
+    return typeof e.code === 'string' && e.code.startsWith('ERR_JWT_');
+}
+
 export function isJwtExpiredError(error: unknown): error is JwtExpiredError {
     if (typeof error !== 'object' || error === null) return false;
     const e = error as Record<string, unknown>;
