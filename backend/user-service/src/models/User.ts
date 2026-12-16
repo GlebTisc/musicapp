@@ -56,6 +56,7 @@ userSchema.pre('save', async function (next) {
 });
 
 userSchema.pre(/^find/, function (this: Query<any, Document<unknown, null, User> & User>) {
+    if (this.getOptions().withDeleted) return;
     this.merge({ deletedAt: null });
 });
 

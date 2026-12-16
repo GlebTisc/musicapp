@@ -58,6 +58,9 @@ export default function HeaderDrawer({
                 width: isOpen ? drawerWidth : 0,
                 flexShrink: 0,
                 overflow: 'hidden',
+                bgcolor: 'background.paper',
+                borderRight: '1px solid',
+                borderColor: 'divider',
                 transition: mainTheme.transitions.create('width', {
                     easing: mainTheme.transitions.easing.sharp,
                     duration: mainTheme.transitions.duration.leavingScreen,
@@ -68,8 +71,8 @@ export default function HeaderDrawer({
             <Box
                 sx={{
                     width: drawerWidth,
-                    height: '100%',
-                    overflowY: 'auto',
+                    // height: '100%',
+                    // overflowY: 'auto',
                     whiteSpace: 'nowrap',
                     boxSizing: 'border-box',
                     borderRight: '1px solid',

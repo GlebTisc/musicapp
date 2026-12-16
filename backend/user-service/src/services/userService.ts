@@ -2,7 +2,6 @@ import UserModel from '../models/User';
 import { UserResponse, extractUserFields, validateUserFields } from './authService';
 import { NotFoundError, ValidationFailedError } from '../utils/errors';
 import { GetUserDTO, RegisterDTO, UpdateUserDTO } from 'src/utils/schemas';
-import User from '../models/User';
 
 /**
  * Get list of users + count them depending on query params
@@ -86,7 +85,9 @@ export const restore = async (id: string): Promise<void> => {
 }
 
 export const hardDelete = async (id: string): Promise<void> => {
-    const user = await UserModel.findByIdAndDelete(id);
+    const user = await UserModel
+        .findByIdAndDelete(id)
+        .setOptions({ withDeleted: true });
 
     if (!user) {
         throw new NotFoundError("User not found");

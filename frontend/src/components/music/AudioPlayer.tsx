@@ -78,9 +78,10 @@ export function AudioPlayer({
 
         if (isPlaying) {
             audio.pause();
-            setIsPlaying(false);
         } else {
-            audio.play().catch(() => setIsPlaying(false));
+            audio.play().catch(() => {
+                setIsPlaying(false);
+            });
         }
     };
 
@@ -175,8 +176,15 @@ export function AudioPlayer({
 
             <audio
                 ref={audioRef}
-                onPlay={handlePlay}
-                onEnded={handleEnded}
+                onPlay={() => {
+                    setIsPlaying(true);
+                    handlePlay();
+                }}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => {
+                    setIsPlaying(false);
+                    handleEnded();
+                }}
                 onTimeUpdate={handleTimeUpdate}
                 onLoadedMetadata={handleLoadedMetadata}
                 preload="metadata"

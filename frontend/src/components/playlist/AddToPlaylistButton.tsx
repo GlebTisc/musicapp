@@ -5,20 +5,22 @@ import {
     IconButton, Menu, MenuItem, ListItemText, Divider, CircularProgress,
 } from '@mui/material';
 import { PlaylistAdd } from '@mui/icons-material';
-import { api } from '@/lib/api';
-import { toApiError } from '@/lib/apiError';
-import { showErrorToast } from '@/lib/toast';
+import { useAppDispatch } from '@/store/hooks';
+import {fetchPlaylists, addTrackToPlaylist } from '@/store/slices/playlistSlice';
 import { useAuth } from '@/hooks/auth';
-import { PlaylistDTO, PlaylistListSchema } from '@/schemas/playlist';
+import { PlaylistDTO } from '@/schemas/playlist';
 import { CreatePlaylistDialog } from './CreatePlaylistDialog';
 import ButtonOutline from '../ButtonOutline';
+import { showErrorToast } from '@/lib/toast';
+import { usePlaylists } from '@/hooks/playlist';
 
-export function AddToPlaylistButton({ musicId, variant }: { musicId: string, variant?: "icon" | "button" }) {
+export function AddToPlaylistButton({ musicId, variant }: { musicId: string; variant?: 'icon' | 'button' }) {
+    const dispatch = useAppDispatch();
     const { isAuthenticated } = useAuth();
+    const { items: playlists, loaded, isLoading } = usePlaylists();
+
     const [mounted, setMounted] = useState(false);
     const [anchor, setAnchor] = useState<null | HTMLElement>(null);
-    const [playlists, setPlaylists] = useState<PlaylistDTO[]>([]);
-    const [loading, setLoading] = useState(false);
     const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
     useEffect(() => { setMounted(true); }, []);
@@ -31,17 +33,9 @@ export function AddToPlaylistButton({ musicId, variant }: { musicId: string, var
         e.stopPropagation();
 
         setAnchor(e.currentTarget);
-        if (playlists.length > 0) return;
 
-        setLoading(true);
-        try {
-            const res = await api.get('/api/playlist');
-            const parsed = PlaylistListSchema.safeParse(res.data);
-            if (parsed.success) setPlaylists(parsed.data.data);
-        } catch (err: unknown) {
-            showErrorToast(toApiError(err).message);
-        } finally {
-            setLoading(false);
+        if (!loaded) {
+            dispatch(fetchPlaylists());
         }
     };
 
@@ -49,34 +43,26 @@ export function AddToPlaylistButton({ musicId, variant }: { musicId: string, var
 
     const addTo = async (p: PlaylistDTO) => {
         close();
+        const result = await dispatch(addTrackToPlaylist({ playlistId: p._id, musicId }));
 
-        try {
-            await api.post(`/api/playlist/${p._id}/tracks`, { music_id: musicId });
-        } catch (err: unknown) {
-            showErrorToast(toApiError(err).message);
+        if (addTrackToPlaylist.rejected.match(result)) {
+            showErrorToast(typeof result.payload === 'string' ? result.payload : 'Failed to add');
         }
     };
 
     const handleCreated = async (playlist: PlaylistDTO) => {
-        setPlaylists(prev => [...prev, playlist]);
         setCreateDialogOpen(false);
+        const result = await dispatch(addTrackToPlaylist({ playlistId: playlist._id, musicId }));
 
-        // add new track to playlist
-        try {
-            await api.post(`/api/playlist/${playlist._id}/tracks`, { music_id: musicId });
-        } catch (err: unknown) {
-            showErrorToast(toApiError(err).message);
+        if (addTrackToPlaylist.rejected.match(result)) {
+            showErrorToast(typeof result.payload === 'string' ? result.payload : 'Failed to add');
         }
     };
 
     return (
         <>
             {variant === 'button' ? (
-                <ButtonOutline
-                    variant="outlined"
-                    startIcon={<PlaylistAdd />}
-                    onClick={open}
-                >
+                <ButtonOutline variant="outlined" startIcon={<PlaylistAdd />} onClick={open}>
                     Add to playlist
                 </ButtonOutline>
             ) : (
@@ -84,22 +70,19 @@ export function AddToPlaylistButton({ musicId, variant }: { musicId: string, var
                     size="small"
                     onClick={open}
                     aria-label="Add to playlist"
-                    sx={{
-                        bgcolor: 'background.paper',
-                        boxShadow: 1,
-                        '&:hover': { bgcolor: 'background.paper' },
-                    }}
+                    sx={{ bgcolor: 'background.paper', boxShadow: 1, '&:hover': { bgcolor: 'background.paper' } }}
                 >
                     <PlaylistAdd fontSize="small" />
                 </IconButton>
             )}
+
             <Menu anchorEl={anchor} open={!!anchor} onClose={close}>
-                {loading && (
+                {isLoading && (
                     <MenuItem disabled>
                         <CircularProgress size={16} sx={{ mr: 1 }} /> Loading...
                     </MenuItem>
                 )}
-                {!loading && playlists.length === 0 && (
+                {!isLoading && playlists.length === 0 && (
                     <MenuItem disabled>
                         <ListItemText primary="No playlists yet" />
                     </MenuItem>

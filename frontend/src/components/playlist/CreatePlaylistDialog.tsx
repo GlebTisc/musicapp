@@ -1,62 +1,50 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material';
-import { api } from '@/lib/api';
-import { toApiError } from '@/lib/apiError';
+import {Button, Dialog, DialogActions, DialogContent, DialogTitle} from '@mui/material';
+import { useAppDispatch } from '@/store/hooks';
+import { createPlaylist } from '@/store/slices/playlistSlice';
+import { PlaylistDTO } from '@/schemas/playlist';
 import { showErrorToast } from '@/lib/toast';
-import { PlaylistSchema, PlaylistDTO } from '@/schemas/playlist';
 import InputText from '../InputText';
 
 type Props = {
     open: boolean;
     onClose: () => void;
-    onCreated?: (playlist: PlaylistDTO) => void;
-};
+    onCreated: (playlist: PlaylistDTO) => void;
+    musicId?: string;
+}
 
-export function CreatePlaylistDialog({ open, onClose, onCreated }: Props) {
+export function CreatePlaylistDialog({ open, onClose, onCreated, musicId }: Props) {
+    const dispatch = useAppDispatch();
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [pending, setPending] = useState(false);
 
-    const reset = () => {
-        setName('');
-        setDescription('');
-    };
-
-    const handleClose = () => {
-        if (!pending) {
-            reset();
-            onClose();
-        }
-    };
-
     const submit = async () => {
         const trimmed = name.trim();
         if (!trimmed) return;
+
         setPending(true);
+        const result = await dispatch(createPlaylist({
+            name: trimmed,
+            description: description.trim() || undefined,
+            musicId,
+        }));
 
-        try {
-            const res = await api.post('/api/playlist', {
-                name: trimmed,
-                description: description.trim() || undefined,
-            });
-            const parsed = PlaylistSchema.safeParse(res.data.data);
+        setPending(false);
 
-            if (parsed.success) {
-                onCreated?.(parsed.data);
-                reset();
-                onClose();
-            }
-        } catch (err: unknown) {
-            showErrorToast(toApiError(err).message);
-        } finally {
-            setPending(false);
+        if (createPlaylist.fulfilled.match(result)) {
+            onCreated(result.payload);
+            setName('');
+            setDescription('');
+        } else {
+            showErrorToast(typeof result.payload === 'string' ? result.payload : 'Failed to create');
         }
     };
 
     return (
-        <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+        <Dialog open={open} onClose={() => !pending && onClose()} maxWidth="sm" fullWidth>
             <DialogTitle>Create playlist</DialogTitle>
             <DialogContent>
                 <InputText
@@ -71,7 +59,7 @@ export function CreatePlaylistDialog({ open, onClose, onCreated }: Props) {
                 />
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleClose} disabled={pending}>Cancel</Button>
+                <Button onClick={onClose} disabled={pending}>Cancel</Button>
                 <Button variant="contained" onClick={submit} disabled={pending || !name.trim()}>
                     {pending ? 'Creating...' : 'Create'}
                 </Button>
