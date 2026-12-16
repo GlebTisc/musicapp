@@ -41,18 +41,23 @@ export default async function PlaylistsPage() {
                 <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 2 }}>
                     {playlists.map((p) => (
                         <Card key={p._id} variant="outlined">
-                            <CardActionArea component={Link} href={`/playlists/${p._id}` as Route}>
-                                <CardContent>
-                                    <QueueMusic sx={{ fontSize: 48, color: 'primary.main', mb: 1 }} />
-                                    <Typography variant="h6" color="text.primary" noWrap>{p.name}</Typography>
-                                    {p.description && (
-                                        <Typography variant="body2" color="text.secondary" noWrap>
-                                            {p.description}
-                                        </Typography>
-                                    )}
-                                    <Chip label={`${p.tracks_count} tracks`} size="small" sx={{ mt: 1 }} />
-                                </CardContent>
-                            </CardActionArea>
+                            <Link
+                                href={`/playlists/${p._id}` as Route}
+                                style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+                            >
+                                <CardActionArea>
+                                    <CardContent>
+                                        <QueueMusic sx={{ fontSize: 48, color: 'primary.main', mb: 1 }} />
+                                        <Typography variant="h6" color="text.primary" noWrap>{p.name}</Typography>
+                                        {p.description && (
+                                            <Typography variant="body2" color="text.secondary" noWrap>
+                                                {p.description}
+                                            </Typography>
+                                        )}
+                                        <Chip label={`${p.tracks_count} tracks`} size="small" sx={{ mt: 1 }} />
+                                    </CardContent>
+                                </CardActionArea>
+                            </Link>
                         </Card>
                     ))}
                 </Box>

@@ -29,7 +29,6 @@ export async function proxy(request: NextRequest) {
         const refreshResult = await tryRefreshToken(request);
 
         if (refreshResult) {
-            // Редирект на тот же URL с новыми cookies → SSR с валидным AT
             const response = NextResponse.redirect(request.url);
             for (const c of refreshResult.setCookies) {
                 response.headers.append('Set-Cookie', c);

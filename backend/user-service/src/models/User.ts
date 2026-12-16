@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema, Document, Query } from "mongoose";
 import bcrypt from "bcryptjs";
 
 export interface User extends Document {
@@ -6,6 +6,7 @@ export interface User extends Document {
     username: string;
     password: string;
     role: 'user' | 'admin';
+    deletedAt: Date | null;
     comparePasswords(passwordConfirm: string): Promise<boolean>
 }
 
@@ -37,6 +38,11 @@ const userSchema = new Schema<User>({
         enum: ["user", "admin"],
         default: "user"
     },
+    deletedAt: {
+        type: Date,
+        default: null,
+        index: true
+    }
 }, { timestamps: true })
 
 userSchema.pre('save', async function (next) {
@@ -47,7 +53,11 @@ userSchema.pre('save', async function (next) {
 
     this.password = await bcrypt.hash(this.password, 12);
     next();
-})
+});
+
+userSchema.pre(/^find/, function (this: Query<any, Document<unknown, null, User> & User>) {
+    this.merge({ deletedAt: null });
+});
 
 userSchema.methods.comparePasswords = async function (confirmPassword: string): Promise<boolean> {
     return await bcrypt.compare(confirmPassword, this.password);

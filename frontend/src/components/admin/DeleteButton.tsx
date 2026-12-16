@@ -5,10 +5,11 @@ import IconButton, { IconButtonProps } from '@mui/material/IconButton';
 import Delete from '@mui/icons-material/Delete';
 import { deleteItem } from '@/app/(main)/admin/actions';
 import type { SectionKey } from '@/app/(main)/admin/_lib/sections';
+import { showErrorToast } from '@/lib/toast';
 
-export function DeleteButton({ 
-    section, id, disabled, title 
-}: { 
+export function DeleteButton({
+    section, id, disabled, title
+}: {
     section: SectionKey; id: string, disabled?: boolean, title?: string
 }) {
     const [isPending, startTransition] = useTransition();
@@ -21,10 +22,10 @@ export function DeleteButton({
             aria-label={title ?? "Delete"}
             onClick={() => {
                 if (disabled) return;
-                
+
                 startTransition(async () => {
                     const res = await deleteItem(section, id);
-                    if ('error' in res) alert(res.error);
+                    if ('error' in res) showErrorToast(res.error)
                 });
             }}
         >

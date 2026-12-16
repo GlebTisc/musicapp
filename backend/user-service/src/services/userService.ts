@@ -1,7 +1,8 @@
 import UserModel from '../models/User';
 import { UserResponse, extractUserFields, validateUserFields } from './authService';
-import { NotFoundError } from '../utils/errors';
+import { NotFoundError, ValidationFailedError } from '../utils/errors';
 import { GetUserDTO, RegisterDTO, UpdateUserDTO } from 'src/utils/schemas';
+import User from '../models/User';
 
 /**
  * Get list of users + count them depending on query params
@@ -46,7 +47,15 @@ export const updateUser = async (
     id: string,
     data: UpdateUserDTO
 ): Promise<UserResponse> => {
-    const user = await UserModel.findByIdAndUpdate(id, data, {
+    let purifiedData = Object.fromEntries(
+        Object.entries(data).filter((_, value) => value !== undefined)
+    );
+
+    if (Object.keys(purifiedData).length === 0) {
+        throw new ValidationFailedError("User data is empty");
+    }
+
+    const user = await UserModel.findByIdAndUpdate(id, purifiedData, {
         new: true,
         runValidators: true,
     });
@@ -58,10 +67,28 @@ export const updateUser = async (
     return extractUserFields(user);
 };
 
-export const deleteUser = async (id: string, userId: string | undefined): Promise<void> => {
+export const softDelete = async (id: string): Promise<string> => {
+    const user = await UserModel.findByIdAndUpdate(id, { $set: { deletedAt: new Date() } }, { new: true });
+
+    if (!user) {
+        throw new NotFoundError("User not found");
+    }
+
+    return user._id.toString();
+};
+
+export const restore = async (id: string): Promise<void> => {
+    const user = await UserModel.findByIdAndUpdate(id, { $set: { deletedAt: null } }, { new: true });
+
+    if (!user) {
+        throw new NotFoundError("User not found");
+    }
+}
+
+export const hardDelete = async (id: string): Promise<void> => {
     const user = await UserModel.findByIdAndDelete(id);
 
     if (!user) {
         throw new NotFoundError("User not found");
     }
-};
+}

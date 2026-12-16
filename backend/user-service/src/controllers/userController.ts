@@ -96,7 +96,7 @@ export const update = catchAsync(
     }
 )
 
-export const deleteUser = catchAsync(
+export const softDelete = catchAsync(
     async (req: Request, res: Response) => {
         const { id } = getValidated.params<GetUserByIdDTO>(req);
 
@@ -104,7 +104,33 @@ export const deleteUser = catchAsync(
             throw new ForbiddenError("You can't delete your own account");
         }
 
-        await userService.deleteUser(id, req.user?._id);
-        res.status(200).json({ status: 'success' });
+        const deletedId = await userService.softDelete(id);
+        res.status(200).json({ status: 'success', data: deletedId });
     }
 )
+
+export const restore = catchAsync(
+    async (req: Request, res: Response) => {
+        const { id } = getValidated.params<GetUserByIdDTO>(req);
+
+        if (req.user?._id === id) {
+            throw new ForbiddenError("You can't restore your own account");
+        }
+
+        await userService.restore(id);
+        res.status(200).json({ status: "success" });
+    }
+);
+
+export const hardDelete = catchAsync(
+    async (req: Request, res: Response) => {
+        const { id } = getValidated.params<GetUserByIdDTO>(req);
+
+        if (req.user?._id === id) {
+            throw new ForbiddenError("You can't delete your own account");
+        }
+
+        await userService.hardDelete(id);
+        res.status(200).json({ status: 'success' });
+    }
+);

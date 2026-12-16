@@ -73,17 +73,13 @@ export default function UserForm({ action, mode, initial, editingId }: Props) {
                     <MenuItem value="user">User</MenuItem>
                     <MenuItem value="admin">Admin</MenuItem>
                 </InputText>
-                <ButtonOutline href='/admin/users'>
-                    Cancel
-                </ButtonOutline>
-                <Button
-                    type="submit"
-                    variant="contained"
-                    disabled={isPending}
-                    sx={{ alignSelf: 'flex-end' }}
-                >
-                    {isPending ? 'Saving...' : (mode === 'create' ? 'Create' : 'Save')}
-                </Button>
+
+                <Stack direction="row" spacing={2}>
+                    <ButtonOutline href='/admin/users'>Cancel</ButtonOutline>
+                    <Button type="submit" variant="contained" disabled={isPending}>
+                        {isPending ? 'Saving...' : (mode === 'create' ? 'Create' : 'Save')}
+                    </Button>
+                </Stack>
             </Stack>
         </Box>
     );

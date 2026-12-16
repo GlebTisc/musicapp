@@ -296,6 +296,16 @@ class MusicServiceClient extends BaseClient
 
 
     /**
+     * Update a username in all user's comments
+     */
+    public function updateCommentsUsername(array $cookies, string $userId, string $username): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->patch('/comment/by-user/' . rawurlencode($userId) . '/username', ['username' => $username]);
+    }
+
+
+    /**
      * Delete the comment
      */
     public function deleteComment(array $cookies, string $musicId, string $commentId): Response
@@ -382,5 +392,65 @@ class MusicServiceClient extends BaseClient
     {
         return $this->withCookies($this->jsonClient(), $cookies)
             ->get('/playlist/liked');
+    }
+
+
+    /**
+     * Soft delete user's playlists
+     */
+    public function softDeletePlaylistsByUser(array $cookies, string $userId): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->post('/playlist/by-user/' . rawurlencode($userId) . '/delete');
+    }
+
+
+    /**
+     * Restore deleted user's playlist
+     */
+    public function restoreDeletedPlaylistsByUser(array $cookies, string $userId, string $startedAt): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->post('/playlist/by-user/' .  rawurlencode($userId) . '/restore', ['startedAt' => $startedAt]);
+    }
+
+
+    /**
+     * Hard delete user's playlists
+     */
+    public function hardDeletePlaylistsByUser(array $cookies, string $userId): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->delete('/playlist/by-user/' . rawurlencode($userId));
+    }
+
+
+    /**
+     * Soft delete user's comments
+     */
+    public function softDeleteCommentsByUser(array $cookies, string $userId): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->post('/comment/by-user/' . rawurlencode($userId) . '/delete');
+    }
+
+
+    /**
+     * Restore deleted user's comments
+     */
+    public function restoreDeletedCommentsByUser(array $cookies, string $userId, string $startedAt): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->post('/comment/by-user/' .  rawurlencode($userId) . '/restore', ['startedAt' => $startedAt]);
+    }
+
+
+    /**
+     * Hard delete user's comments
+     */
+    public function hardDeleteCommentsByUser(array $cookies, string $userId): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->delete('/comment/by-user/' . rawurlencode($userId));
     }
 }

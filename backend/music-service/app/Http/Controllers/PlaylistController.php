@@ -7,6 +7,7 @@ use App\Http\Resources\PlaylistResource;
 use App\Models\Like;
 use App\Models\Music;
 use App\Models\Playlist;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -153,6 +154,59 @@ class PlaylistController extends Controller
         Playlist::where('_id', $id)->update(['tracks' => $reindexed, 'updated_at' => now()]);
 
         return response()->json(['status' => 'success']);
+    }
+
+
+    /**
+     * Delete user's playlists (soft delete; sets deleted_at)
+     */
+    public function softDeleteByUser(Request $request, string $userId): JsonResponse
+    {
+        $deleted = Playlist::where('user_id', $userId)->delete();
+        return response()->json([
+            'status' => 'success',
+            'data'   => ['deleted' => $deleted],
+        ]);
+    }
+
+
+    /**
+     * Delete user's playlists (hard delete; deletes playlist entirely)
+     */
+    public function hardDeleteByUser(Request $request, string $userId): JsonResponse
+    {
+        $deleted = Playlist::withTrashed()->where('user_id', $userId)->forceDelete();
+        return response()->json([
+            'status' => 'success',
+            'data'   => ['deleted' => $deleted]
+        ]);
+    }
+
+
+    /**
+     * Restore playlists by user id
+     */
+    public function restoreByUser(Request $request, string $userId): JsonResponse
+    {
+        $data = $request->validate([
+            'startedAt' => ['required', 'date_format:Y-m-d\TH:i:s.v\Z']
+        ]);
+
+        $startedAt = Carbon::createFromFormat(
+            'Y-m-d\TH:i:s.v\Z',
+            $data['started_at'],
+            'UTC'
+        )->utc();
+
+        $restored = Playlist::withTrashed()
+            ->where('user_id', $userId)
+            ->where('deleted_at', '>=', $startedAt)
+            ->restore();
+
+        return response()->json([
+            'status' => 'success',
+            'data'   => ['restored' => $restored]
+        ]);
     }
 
 

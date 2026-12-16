@@ -20,6 +20,8 @@ router.patch(
     validate.body(UpdateUserSchema),
     userController.update
 )
-router.delete('/delete/:id', authenticate, authorize('admin'), validate.params(GetUserByIdSchema), userController.deleteUser)
+router.post('/:id/soft-delete', authenticate, authorize('admin'), validate.params(GetUserByIdSchema), userController.softDelete);
+router.post('/:id/restore', authenticate, authorize('admin'), validate.params(GetUserByIdSchema), userController.restore);
+router.delete('/:id/hard-delete', authenticate, authorize('admin'), validate.params(GetUserByIdSchema), userController.hardDelete);
 
 export default router;

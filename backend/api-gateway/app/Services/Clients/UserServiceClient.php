@@ -101,11 +101,31 @@ class UserServiceClient extends BaseClient
 
 
     /**
-     * Delete the user
+     * Soft delete the user
      */
-    public function delete(array $cookies, string $id): Response
+    public function softDelete(array $cookies, string $id): Response
     {
         return $this->withCookies($this->jsonClient(), $cookies)
-            ->delete('/user/delete/' . rawurlencode($id));
+            ->post('/user/' . rawurlencode($id) . '/soft-delete');
+    }
+
+
+    /**
+     * Restore deleted user
+     */
+    public function restore(array $cookies, string $id): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->post('/user/' . rawurlencode($id) . '/restore');
+    }
+
+
+    /**
+     * Hard delete the user
+     */
+    public function hardDelete(array $cookies, string $id): Response
+    {
+        return $this->withCookies($this->jsonClient(), $cookies)
+            ->delete('/user/' . rawurlencode($id) . '/hard-delete');
     }
 }

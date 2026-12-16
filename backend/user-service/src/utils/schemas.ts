@@ -55,6 +55,6 @@ export const CreateUserSchema = UserCoreSchema.extend({ password: passwordField,
 
 export type CreateUserDTO = z.infer<typeof CreateUserSchema>;
 
-export const UpdateUserSchema = UserCoreSchema.extend({ role: roleField });
+export const UpdateUserSchema = UserCoreSchema.extend({ role: roleField }).partial();
 
 export type UpdateUserDTO = z.infer<typeof UpdateUserSchema>;

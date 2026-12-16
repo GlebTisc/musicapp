@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
 use App\Models\Music;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -97,5 +98,77 @@ class CommentController extends Controller
         $comment->delete();
 
         return response()->json(['status' => 'success']);
+    }
+
+
+    /**
+     * Update user's username in comments
+     */
+    public function updateCommentUsernameByUser(Request $request, string $userId): JsonResponse
+    {
+        $data = $request->validate([
+            'username' => ['required', 'string', 'min:2', 'max:50'],
+        ]);
+
+        $updated = Comment::withTrashed()->where('user_id', $userId)
+            ->update(['username' => $data['username']]);
+
+        return response()->json([
+            'status' => 'success',
+            'data'   => ['updated'  => $updated]
+        ]);
+    }
+
+
+    /**
+     * Delete comments by user id (soft delete; sets deleted_at)
+     */
+    public function softDeleteByUser(Request $request, string $userId): JsonResponse
+    {
+        $deleted = Comment::where('user_id', $userId)->delete();
+        return response()->json([
+            'status' => 'success',
+            'data'   => ['deleted' => $deleted],
+        ]);
+    }
+
+
+    /**
+     * Delete comments by user id (hard delete; removes entries entirely)
+     */
+    public function hardDeleteByUser(Request $request, string $userId): JsonResponse
+    {
+        $deleted = Comment::withTrashed()->where('user_id', $userId)->forceDelete();
+        return response()->json([
+            'status' => 'success',
+            'data'   => ['deleted' => $deleted],
+        ]);
+    }
+
+
+    /**
+     * Restore comments by user id
+     */
+    public function restoreByUser(Request $request, string $userId): JsonResponse
+    {
+        $data = $request->validate([
+            'startedAt' => ['required', 'date_format:Y-m-d\TH:i:s.v\Z']
+        ]);
+
+        $startedAt = Carbon::createFromFormat(
+            'Y-m-d\TH:i:s.v\Z',
+            $data['started_at'],
+            'UTC'
+        )->utc();
+
+        $restored = Comment::withTrashed()
+            ->where('user_id', $userId)
+            ->where('deleted_at', '>=', $startedAt)
+            ->restore();
+
+        return response()->json([
+            'status' => 'success',
+            'data'   => ['restored' => $restored],
+        ]);
     }
 }

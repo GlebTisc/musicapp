@@ -83,4 +83,15 @@ Route::middleware(['jwt', 'admin'])->group(function () {
 
     Route::delete('/music/{id}/comments/{commentId}', [CommentController::class, 'destroy'])
         ->where(['id' => '[a-f0-9]{24}', 'commentId' => '[a-f0-9]{24}']);
+
+    Route::where(['userId' => '[a-f0-9]{24}'])->group(function () {
+        Route::post('/playlist/by-user/{userId}/restore', [PlaylistController::class, 'restoreByUser']);
+        Route::post('/playlist/by-user/{userId}/delete', [PlaylistController::class, 'softDeleteByUser']);
+        Route::delete('/playlist/by-user/{userId}', [PlaylistController::class, 'hardDeleteByUser']);
+
+        Route::patch('/comment/by-user/{userId}/username', [CommentController::class, 'updateCommentUsernameByUser']);
+        Route::post('/comment/by-user/{userId}/restore', [CommentController::class, 'restoreByUser']);
+        Route::post('/comment/by-user/{userId}/delete', [CommentController::class, 'softDeleteByUser']);
+        Route::delete('/comment/by-user/{userId}', [CommentController::class, 'hardDeleteByUser']);
+    });
 });
