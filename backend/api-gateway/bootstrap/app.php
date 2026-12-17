@@ -2,7 +2,7 @@
 
 use App\Http\Middleware\AddRequestId;
 use App\Http\Middleware\EnsureRequestsJson;
-use App\Http\Middleware\ProxyResponse;
+use App\Http\Middleware\EnsureTokenIsPresent;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -26,6 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // add JSON validation to all API requests
         $middleware->appendToGroup('api', EnsureRequestsJson::class);
+
+        $middleware->alias([
+            'checkToken' => EnsureTokenIsPresent::class
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->stopIgnoring(HttpException::class);

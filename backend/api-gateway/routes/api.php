@@ -30,12 +30,14 @@ Route::prefix('/category')->middleware('throttle:api')->group(function () {
     Route::get('/', [CategoryServiceProxyController::class, 'get']);
     Route::get('/random',  [CategoryServiceProxyController::class, 'random']);
     Route::get('/all', [CategoryServiceProxyController::class, 'getAll']);
-    Route::post('/', [CategoryServiceProxyController::class, 'create']);
+    Route::post('/', [CategoryServiceProxyController::class, 'create'])->middleware('checkToken');
     Route::get('/{id}', [CategoryServiceProxyController::class, 'getOne'])
         ->where('id', '[a-f0-9]{24}');
     Route::patch('/{id}', [CategoryServiceProxyController::class, 'update'])
+        ->middleware('checkToken')
         ->where('id', '[a-f0-9]{24}');
     Route::delete('/{id}', [CategoryServiceProxyController::class, 'delete'])
+        ->middleware('checkToken')
         ->where('id', '[a-f0-9]{24}');
 });
 
@@ -44,9 +46,12 @@ Route::prefix('/music/{id}/comments')
     ->middleware('throttle:api')
     ->group(function () {
         Route::get('/',   [CommentServiceProxyController::class, 'index']);
-        Route::post('/',  [CommentServiceProxyController::class, 'store']);
-        Route::patch('/{commentId}', [CommentServiceProxyController::class, 'update']);
-        Route::delete('/{commentId}', [CommentServiceProxyController::class, 'destroy']);
+
+        Route::middleware('checkToken')->group(function () {
+            Route::post('/',  [CommentServiceProxyController::class, 'store']);
+            Route::patch('/{commentId}', [CommentServiceProxyController::class, 'update']);
+            Route::delete('/{commentId}', [CommentServiceProxyController::class, 'destroy']);
+        });
     });
 
 Route::prefix('/music')->middleware('throttle:api')->group(function () {
@@ -59,27 +64,34 @@ Route::prefix('/music')->middleware('throttle:api')->group(function () {
         ->where('id', '[a-f0-9]{24}');
 
     Route::patch('/{id}', [MusicServiceProxyController::class, 'update'])
+        ->middleware('checkToken')
         ->where('id', '[a-f0-9]{24}');
     Route::post('/{id}',  [MusicServiceProxyController::class, 'updateFull'])
+        ->middleware('checkToken')
         ->where('id', '[a-f0-9]{24}');
     Route::post('/{id}/file',  [MusicServiceProxyController::class, 'replaceFile'])
+        ->middleware('checkToken')
         ->where('id', '[a-f0-9]{24}');
     Route::post('/{id}/cover', [MusicServiceProxyController::class, 'replaceCover'])
+        ->middleware('checkToken')
         ->where('id', '[a-f0-9]{24}');
     Route::delete('/{id}', [MusicServiceProxyController::class, 'delete'])
+        ->middleware('checkToken')
         ->where('id', '[a-f0-9]{24}');
 
     Route::post('/{id}/view', [MusicServiceProxyController::class, 'view'])
         ->where('id', '[a-f0-9]{24}');
     Route::post('/{id}/like', [MusicServiceProxyController::class, 'like'])
+        ->middleware('checkToken')
         ->where('id', '[a-f0-9]{24}');
     Route::delete('/{id}/like', [MusicServiceProxyController::class, 'unlike'])
+        ->middleware('checkToken')
         ->where('id', '[a-f0-9]{24}');
     Route::get('/by-category/{categoryId}', [MusicServiceProxyController::class, 'byCategory'])
         ->where('categoryId', '[a-f0-9]{24}');
 });
 
-Route::prefix('/playlist')->middleware('throttle:api')->group(function () {
+Route::prefix('/playlist')->middleware(['throttle:api', 'checkToken'])->group(function () {
     Route::get('/', [PlaylistServiceProxyController::class, 'get']);
     Route::post('/', [PlaylistServiceProxyController::class, 'create']);
     Route::get('/liked', [PlaylistServiceProxyController::class, 'getLikedPlaylist']);

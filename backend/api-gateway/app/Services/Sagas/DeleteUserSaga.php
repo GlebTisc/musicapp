@@ -22,7 +22,7 @@ class DeleteUserSaga extends Saga
             // Step 1: soft-delete
             $res = $this->userClient->softDelete($this->cookies, $this->userId);
             if (!$res->successful()) {
-                return SagaResult::failure('Failed to soft-delete user');
+                return SagaResult::failure('Failed to soft-delete user: ' . $res['message']);
             }
             $this->steps[] = 'soft_delete_user';
             $this->onRollback(
